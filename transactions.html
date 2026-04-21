@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Integrity Banking Co. | Deposit & Withdrawal</title>
+    <!-- Bootstrap 5 CSS + Icons + Tailwind -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #eef2f9 0%, #d9e2ef 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .navbar-custom {
+            background: #0a2b3c !important;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15);
+            border-bottom: 2px solid rgba(91, 192, 255, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            font-size: 1.6rem;
+            color: white !important;
+        }
+        
+        .navbar-brand i {
+            color: #5bc0ff;
+            margin-right: 6px;
+        }
+        
+        .nav-link {
+            color: #f0f9ff !important;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        
+        .nav-link:hover {
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+        }
+        
+        .content-card {
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(4px);
+            border-radius: 1.75rem;
+            border: 1px solid rgba(255,255,255,0.5);
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.25);
+        }
+        
+        .customer-card {
+            transition: all 0.2s ease;
+            border: 1px solid #e2e8f0;
+            border-radius: 1rem;
+            cursor: pointer;
+        }
+        
+        .customer-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            border-color: #cbd5e1;
+        }
+        
+        .customer-card.selected {
+            background: #f0f9ff;
+            border: 2px solid #1f6e8c;
+            box-shadow: 0 10px 25px -5px rgba(31, 110, 140, 0.2);
+        }
+        
+        .form-control, .form-select {
+            border: 1.5px solid #e2e8f0;
+            border-radius: 0.75rem;
+            padding: 0.7rem 1rem;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #1f6e8c;
+            box-shadow: 0 0 0 0.2rem rgba(31, 110, 140, 0.15);
+            outline: none;
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: #1e3a4b;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+        
+        .btn-deposit {
+            background: linear-gradient(95deg, #059669, #10b981);
+            border: none;
+            padding: 0.85rem;
+            font-weight: 600;
+            font-size: 1rem;
+            border-radius: 0.75rem;
+            transition: all 0.3s;
+        }
+        
+        .btn-deposit:hover:not(:disabled) {
+            background: linear-gradient(95deg, #047857, #059669);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -7px rgba(5, 150, 105, 0.4);
+        }
+        
+        .btn-withdraw {
+            background: linear-gradient(95deg, #dc2626, #ef4444);
+            border: none;
+            padding: 0.85rem;
+            font-weight: 600;
+            font-size: 1rem;
+            border-radius: 0.75rem;
+            transition: all 0.3s;
+        }
+        
+        .btn-withdraw:hover:not(:disabled) {
+            background: linear-gradient(95deg, #b91c1c, #dc2626);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -7px rgba(220, 38, 38, 0.4);
+        }
+        
+        .btn-deposit:disabled, .btn-withdraw:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .search-box {
+            border-radius: 0.75rem;
+            border: 1.5px solid #e2e8f0;
+            padding: 0.7rem 1rem 0.7rem 2.5rem;
+        }
+        
+        .search-box:focus {
+            border-color: #1f6e8c;
+            box-shadow: 0 0 0 0.2rem rgba(31, 110, 140, 0.15);
+            outline: none;
+        }
+        
+        .footer {
+            background: #0a2b3c;
+            color: #adb7c2;
+        }
+        
+        .toast-custom {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            z-index: 1100;
+        }
+        
+        .balance-card {
+            background: linear-gradient(135deg, #0e5e7a, #1287a8);
+            border-radius: 1rem;
+            color: white;
+        }
+        
+        .transaction-history {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .history-item {
+            border-left: 3px solid;
+            transition: all 0.2s;
+        }
+        
+        .history-item.deposit {
+            border-left-color: #10b981;
+        }
+        
+        .history-item.withdraw {
+            border-left-color: #ef4444;
+        }
+        
+        .history-item:hover {
+            background: #f8fafc;
+            transform: translateX(5px);
+        }
+        
+        @media (max-width: 768px) {
+            .content-card {
+                margin: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navigation Bar -->
+<nav class="navbar navbar-expand-lg navbar-custom sticky-top py-2">
+    <div class="container px-3 px-lg-4">
+        <a class="navbar-brand fw-bold" href="#">
+            <i class="fas fa-university me-2"></i> Integrity Banking Co.
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="#"><i class="fas fa-tachometer-alt me-1"></i> Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="#"><i class="fas fa-exchange-alt me-1"></i> Transactions</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#"><i class="fas fa-users me-1"></i> Customers</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#"><i class="fas fa-code-branch me-1"></i> Branches</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Main Content -->
+<div class="container py-5 px-3 px-md-4">
+    <div class="mb-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="#" class="text-decoration-none text-cyan-700">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Deposit & Withdrawal</li>
+            </ol>
+        </nav>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h1 class="display-6 fw-bold text-dark mb-2">
+                    <i class="fas fa-exchange-alt text-cyan-600 me-2"></i> Deposit / Withdrawal
+                </h1>
+                <p class="text-secondary">Select a customer to perform deposit or withdrawal transactions. Balance updates in real-time.</p>
+            </div>
+            <div>
+                <span class="badge bg-light text-dark p-2 px-3 rounded-pill shadow-sm">
+                    <i class="fas fa-clock me-1 text-cyan-600"></i> Real-time Transaction
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Left Panel: Customer Selection -->
+        <div class="col-lg-5">
+            <div class="content-card p-4">
+                <h4 class="fw-bold mb-3">
+                    <i class="fas fa-users me-2 text-cyan-600"></i> Select Customer
+                </h4>
+                <div class="position-relative mb-3">
+                    <i class="fas fa-search position-absolute" style="left: 12px; top: 50%; transform: translateY(-50%); color: #94a3b8;"></i>
+                    <input type="text" id="searchCustomer" class="search-box w-100 ps-4" placeholder="Search by name, ID or account...">
+                </div>
+                
+                <div id="customersList" class="vstack gap-2" style="max-height: 500px; overflow-y: auto;">
+                    <div class="text-center py-5">
+                        <div class="spinner-border text-cyan-600" role="status">
+                            <span class="visually-hidden">Loading customers...</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="noResults" class="text-center py-4 d-none">
+                    <i class="fas fa-search fa-2x text-muted mb-2"></i>
+                    <p class="text-muted small mb-0">No customers found.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right Panel: Transaction Form & Balance -->
+        <div class="col-lg-7">
+            <div class="content-card p-4 p-md-5">
+                <div id="noCustomerSelectedMsg" class="alert alert-info text-center mb-0">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Please select a customer from the left panel to perform transactions.
+                </div>
+                
+                <div id="transactionPanel" style="display: none;">
+                    <!-- Customer Info & Balance -->
+                    <div class="balance-card p-4 mb-4">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <div>
+                                <small class="text-white text-opacity-75">Customer</small>
+                                <h5 class="fw-bold mb-0" id="displayCustomerName">-</h5>
+                                <small id="displayCustomerId" class="text-white text-opacity-75"></small>
+                            </div>
+                            <div class="text-end">
+                                <small class="text-white text-opacity-75">Current Balance</small>
+                                <h2 class="fw-bold mb-0" id="displayBalance">$0.00</h2>
+                                <small class="text-white text-opacity-75">Account: <span id="displayAccountType">-</span></small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Transaction Form -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label for="transactionAmount" class="form-label required-field">Transaction Amount ($)</label>
+                            <input type="number" class="form-control" id="transactionAmount" placeholder="Enter amount" step="0.01" min="1">
+                            <div class="invalid-feedback">Please enter a valid amount.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="transactionNote" class="form-label">Note / Description (Optional)</label>
+                            <input type="text" class="form-control" id="transactionNote" placeholder="e.g., Salary deposit, ATM withdrawal">
+                        </div>
+                    </div>
+                    
+                    <div class="row g-3 mb-4">
+                        <div class="col-6">
+                            <button id="depositBtn" class="btn-deposit text-white w-100 py-3">
+                                <i class="fas fa-arrow-down me-2"></i> Deposit
+                            </button>
+                        </div>
+                        <div class="col-6">
+                            <button id="withdrawBtn" class="btn-withdraw text-white w-100 py-3">
+                                <i class="fas fa-arrow-up me-2"></i> Withdraw
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Transaction History -->
+                    <div class="mt-4 pt-3 border-top">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="fw-bold mb-0">
+                                <i class="fas fa-history me-2 text-cyan-600"></i> Recent Transactions
+                            </h6>
+                            <button id="clearHistoryBtn" class="btn btn-sm btn-outline-secondary">
+                                <i class="fas fa-trash-alt me-1"></i> Clear History
+                            </button>
+                        </div>
+                        <div id="transactionHistory" class="transaction-history">
+                            <div class="text-center text-muted py-3">
+                                No transactions yet
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="footer mt-5 py-4 text-center">
+    <div class="container">
+        <p class="mb-0 small">© 2025 Integrity Banking Co. — Secure & Trusted Financial Core. Real-time deposit and withdrawal processing.</p>
+    </div>
+</footer>
+
+<div class="toast-custom" id="toastContainer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // Customer Database with balances
+    let customers = [
+        { 
+            id: 1001, customerId: "INT45231", title: "Mr.", firstName: "John", lastName: "Anderson",
+            email: "john.anderson@email.com", phone: "+1 (212) 555-1001",
+            accountType: "Premium Account", balance: 25480.50, branch: "Downtown Financial Hub",
+            city: "New York", state: "NY"
+        },
+        { 
+            id: 1002, customerId: "INT45232", title: "Ms.", firstName: "Sarah", lastName: "Johnson",
+            email: "sarah.johnson@email.com", phone: "+1 (212) 555-1002",
+            accountType: "Savings Account", balance: 12850.75, branch: "Uptown Business Center",
+            city: "New York", state: "NY"
+        },
+        { 
+            id: 1003, customerId: "INT45233", title: "Dr.", firstName: "Michael", lastName: "Chen",
+            email: "michael.chen@email.com", phone: "+1 (310) 555-1003",
+            accountType: "Business Account", balance: 187650.00, branch: "Westside Community Bank",
+            city: "Los Angeles", state: "CA"
+        },
+        { 
+            id: 1004, customerId: "INT45234", title: "Mrs.", firstName: "Emily", lastName: "Rodriguez",
+            email: "emily.rodriguez@email.com", phone: "+1 (312) 555-1004",
+            accountType: "Savings Account", balance: 5420.25, branch: "Eastside Corporate Branch",
+            city: "Chicago", state: "IL"
+        },
+        { 
+            id: 1005, customerId: "INT45235", title: "Mr.", firstName: "David", lastName: "Williams",
+            email: "david.williams@email.com", phone: "+1 (713) 555-1005",
+            accountType: "Current Account", balance: 32450.00, branch: "Northgate Financial",
+            city: "Houston", state: "TX"
+        }
+    ];
+    
+    // Transaction history storage (per customer)
+    let transactionHistory = {};
+    
+    // Initialize history for each customer
+    customers.forEach(customer => {
+        transactionHistory[customer.id] = [];
+    });
+    
+    let selectedCustomerId = null;
+    let currentSearchTerm = '';
+    
+    // Toast notification
+    function showToastMessage(title, message, type = 'success') {
+        const toastContainer = document.getElementById('toastContainer');
+        const toastId = 'toast_' + Date.now();
+        const icon = type === 'success' ? 'fa-check-circle' : (type === 'danger' ? 'fa-exclamation-triangle' : 'fa-info-circle');
+        const bgClass = type === 'success' ? 'bg-white border-start border-4 border-success' : 
+                      (type === 'danger' ? 'bg-white border-start border-4 border-danger' : 'bg-white border-start border-4 border-info');
+        const toastHtml = `
+            <div id="${toastId}" class="toast align-items-center shadow-lg mb-2 ${bgClass}" role="alert" aria-live="assertive" aria-atomic="true" data-bs-autohide="true" data-bs-delay="4000">
+                <div class="d-flex">
+                    <div class="toast-body">
+                        <i class="fas ${icon} me-2 fs-6 ${type === 'success' ? 'text-success' : (type === 'danger' ? 'text-danger' : 'text-info')}"></i>
+                        <strong>${title}</strong> — ${message}
+                    </div>
+                    <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+            </div>
+        `;
+        toastContainer.insertAdjacentHTML('beforeend', toastHtml);
+        const toastEl = document.getElementById(toastId);
+        const bsToast = new bootstrap.Toast(toastEl, { delay: 4000, animation: true });
+        bsToast.show();
+        toastEl.addEventListener('hidden.bs.toast', () => toastEl.remove());
+    }
+    
+    // Format currency
+    function formatCurrency(amount) {
+        return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
+    }
+    
+    // Format date
+    function formatDateTime() {
+        const now = new Date();
+        return now.toLocaleString('en-US', { 
+            month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit'
+        });
+    }
+    
+    // Update UI with selected customer data
+    function updateCustomerUI() {
+        const customer = customers.find(c => c.id === selectedCustomerId);
+        if (customer) {
+            document.getElementById('displayCustomerName').innerHTML = `${customer.title} ${customer.firstName} ${customer.lastName}`;
+            document.getElementById('displayCustomerId').innerHTML = `ID: ${customer.customerId}`;
+            document.getElementById('displayBalance').innerHTML = formatCurrency(customer.balance);
+            document.getElementById('displayAccountType').innerHTML = customer.accountType;
+        }
+    }
+    
+    // Render transaction history
+    function renderTransactionHistory() {
+        const historyContainer = document.getElementById('transactionHistory');
+        const history = transactionHistory[selectedCustomerId] || [];
+        
+        if (history.length === 0) {
+            historyContainer.innerHTML = '<div class="text-center text-muted py-3">No transactions yet</div>';
+            return;
+        }
+        
+        historyContainer.innerHTML = history.map(tx => `
+            <div class="history-item ${tx.type} p-2 mb-2 rounded bg-white border">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="fw-bold ${tx.type === 'deposit' ? 'text-success' : 'text-danger'}">
+                            ${tx.type === 'deposit' ? '↓ Deposit' : '↑ Withdrawal'}
+                        </span>
+                        <small class="text-muted d-block">${tx.date}</small>
+                    </div>
+                    <div class="text-end">
+                        <span class="fw-bold ${tx.type === 'deposit' ? 'text-success' : 'text-danger'}">
+                            ${tx.type === 'deposit' ? '+' : '-'} ${formatCurrency(tx.amount)}
+                        </span>
+                        <small class="text-muted d-block">New balance: ${formatCurrency(tx.newBalance)}</small>
+                    </div>
+                </div>
+                ${tx.note ? `<small class="text-muted"><i class="fas fa-sticky-note me-1"></i>${tx.note}</small>` : ''}
+            </div>
+        `).join('');
+        
+        // Scroll to bottom of history
+        if (historyContainer.scrollTop) {
+            historyContainer.scrollTop = historyContainer.scrollHeight;
+        }
+    }
+    
+    // Add transaction to history
+    function addTransaction(type, amount, note, newBalance) {
+        const transaction = {
+            id: Date.now(),
+            type: type,
+            amount: amount,
+            note: note || '',
+            date: formatDateTime(),
+            newBalance: newBalance
+        };
+        
+        if (!transactionHistory[selectedCustomerId]) {
+            transactionHistory[selectedCustomerId] = [];
+        }
+        
+        transactionHistory[selectedCustomerId].unshift(transaction); // Add to beginning (latest first)
+        
+        // Keep only last 50 transactions
+        if (transactionHistory[selectedCustomerId].length > 50) {
+            transactionHistory[selectedCustomerId].pop();
+        }
+        
+        renderTransactionHistory();
+    }
+    
+    // Clear transaction history for selected customer
+    function clearHistory() {
+        if (selectedCustomerId && confirm('Are you sure you want to clear all transaction history for this customer?')) {
+            transactionHistory[selectedCustomerId] = [];
+            renderTransactionHistory();
+            showToastMessage('History Cleared', 'Transaction history has been cleared.', 'info');
+        }
+    }
+    
+    // Perform deposit
+    function performDeposit() {
+        const amountInput = document.getElementById('transactionAmount');
+        const amount = parseFloat(amountInput.value);
+        const note = document.getElementById('transactionNote').value;
+        
+        if (isNaN(amount) || amount <= 0) {
+            amountInput.classList.add('is-invalid');
+            showToastMessage('Invalid Amount', 'Please enter a valid positive amount.', 'danger');
+            return;
+        }
+        
+        amountInput.classList.remove('is-invalid');
+        
+        const customer = customers.find(c => c.id === selectedCustomerId);
+        if (customer) {
+            const newBalance = customer.balance + amount;
+            customer.balance = newBalance;
+            
+            addTransaction('deposit', amount, note, newBalance);
+            updateCustomerUI();
+            
+            showToastMessage('Deposit Successful', `${formatCurrency(amount)} deposited successfully. New balance: ${formatCurrency(newBalance)}`, 'success');
+            
+            // Clear input fields
+            amountInput.value = '';
+            document.getElementById('transactionNote').value = '';
+        }
+    }
+    
+    // Perform withdrawal
+    function performWithdraw() {
+        const amountInput = document.getElementById('transactionAmount');
+        const amount = parseFloat(amountInput.value);
+        const note = document.getElementById('transactionNote').value;
+        
+        if (isNaN(amount) || amount <= 0) {
+            amountInput.classList.add('is-invalid');
+            showToastMessage('Invalid Amount', 'Please enter a valid positive amount.', 'danger');
+            return;
+        }
+        
+        amountInput.classList.remove('is-invalid');
+        
+        const customer = customers.find(c => c.id === selectedCustomerId);
+        if (customer) {
+            if (amount > customer.balance) {
+                showToastMessage('Insufficient Balance', `Cannot withdraw ${formatCurrency(amount)}. Available balance: ${formatCurrency(customer.balance)}`, 'danger');
+                return;
+            }
+            
+            const newBalance = customer.balance - amount;
+            customer.balance = newBalance;
+            
+            addTransaction('withdraw', amount, note, newBalance);
+            updateCustomerUI();
+            
+            showToastMessage('Withdrawal Successful', `${formatCurrency(amount)} withdrawn successfully. New balance: ${formatCurrency(newBalance)}`, 'success');
+            
+            // Clear input fields
+            amountInput.value = '';
+            document.getElementById('transactionNote').value = '';
+        }
+    }
+    
+    // Render customers list
+    function renderCustomers() {
+        const container = document.getElementById('customersList');
+        const noResultsDiv = document.getElementById('noResults');
+        
+        let filteredCustomers = customers;
+        if (currentSearchTerm.trim() !== '') {
+            const searchLower = currentSearchTerm.toLowerCase();
+            filteredCustomers = customers.filter(c => 
+                c.firstName.toLowerCase().includes(searchLower) ||
+                c.lastName.toLowerCase().includes(searchLower) ||
+                c.customerId.toLowerCase().includes(searchLower) ||
+                c.email.toLowerCase().includes(searchLower)
+            );
+        }
+        
+        if (filteredCustomers.length === 0) {
+            container.innerHTML = '';
+            noResultsDiv.classList.remove('d-none');
+            return;
+        }
+        
+        noResultsDiv.classList.add('d-none');
+        
+        container.innerHTML = filteredCustomers.map(customer => `
+            <div class="customer-card p-3 ${selectedCustomerId === customer.id ? 'selected' : ''}" data-customer-id="${customer.id}">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6 class="fw-bold mb-0">${customer.title} ${customer.firstName} ${customer.lastName}</h6>
+                        <small class="text-muted">${customer.customerId}</small>
+                        <p class="small text-muted mb-0 mt-1">
+                            <i class="fas fa-piggy-bank me-1"></i> ${formatCurrency(customer.balance)}
+                        </p>
+                    </div>
+                    <i class="fas fa-chevron-right text-cyan-600"></i>
+                </div>
+            </div>
+        `).join('');
+        
+        document.querySelectorAll('.customer-card').forEach(card => {
+            card.addEventListener('click', () => {
+                const customerId = parseInt(card.dataset.customerId);
+                selectCustomer(customerId);
+            });
+        });
+    }
+    
+    // Select customer and show transaction panel
+    function selectCustomer(customerId) {
+        selectedCustomerId = customerId;
+        
+        // Show transaction panel
+        document.getElementById('noCustomerSelectedMsg').style.display = 'none';
+        document.getElementById('transactionPanel').style.display = 'block';
+        
+        updateCustomerUI();
+        renderTransactionHistory();
+        renderCustomers();
+        
+        // Clear input fields
+        document.getElementById('transactionAmount').value = '';
+        document.getElementById('transactionNote').value = '';
+        document.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+        
+        showToastMessage('Customer Selected', `${customers.find(c => c.id === customerId).firstName} ${customers.find(c => c.id === customerId).lastName} selected.`, 'info');
+    }
+    
+    // Search functionality
+    const searchInput = document.getElementById('searchCustomer');
+    if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+            currentSearchTerm = e.target.value;
+            renderCustomers();
+        });
+    }
+    
+    // Deposit button
+    const depositBtn = document.getElementById('depositBtn');
+    if (depositBtn) {
+        depositBtn.addEventListener('click', performDeposit);
+    }
+    
+    // Withdraw button
+    const withdrawBtn = document.getElementById('withdrawBtn');
+    if (withdrawBtn) {
+        withdrawBtn.addEventListener('click', performWithdraw);
+    }
+    
+    // Clear history button
+    const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+    if (clearHistoryBtn) {
+        clearHistoryBtn.addEventListener('click', clearHistory);
+    }
+    
+    // Enter key support on amount field
+    const amountInput = document.getElementById('transactionAmount');
+    if (amountInput) {
+        amountInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                // Default to deposit on Enter
+                performDeposit();
+            }
+        });
+    }
+    
+    // Initial render
+    renderCustomers();
+    
+    // Welcome message
+    setTimeout(() => {
+        showToastMessage('Welcome', 'Select a customer to perform deposit or withdrawal transactions. Balance updates in real-time.', 'info');
+    }, 500);
+</script>
+</body>
+</html>

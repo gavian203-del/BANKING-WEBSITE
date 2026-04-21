@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Integrity Banking Co. | Delete Customer</title>
+    <!-- Bootstrap 5 CSS + Icons + Tailwind -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #eef2f9 0%, #d9e2ef 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+        
+        /* Navbar styles */
+        .navbar-custom {
+            background: #0a2b3c !important;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15);
+            border-bottom: 2px solid rgba(91, 192, 255, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            font-size: 1.6rem;
+            color: white !important;
+        }
+        
+        .navbar-brand i {
+            color: #5bc0ff;
+            margin-right: 6px;
+        }
+        
+        .nav-link {
+            color: #f0f9ff !important;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        
+        .nav-link:hover {
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+        }
+        
+        /* Card styles */
+        .content-card {
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(4px);
+            border-radius: 1.75rem;
+            border: 1px solid rgba(255,255,255,0.5);
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.25);
+        }
+        
+        .customer-card {
+            transition: all 0.2s ease;
+            border: 1px solid #e2e8f0;
+            border-radius: 1rem;
+            cursor: pointer;
+        }
+        
+        .customer-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            border-color: #cbd5e1;
+        }
+        
+        .customer-card.selected {
+            background: #fef2f2;
+            border: 2px solid #dc2626;
+            box-shadow: 0 10px 25px -5px rgba(220, 38, 38, 0.15);
+        }
+        
+        .btn-delete {
+            background: linear-gradient(95deg, #dc2626, #b91c1c);
+            border: none;
+            padding: 0.85rem;
+            font-weight: 600;
+            font-size: 1rem;
+            border-radius: 0.75rem;
+            transition: all 0.3s;
+        }
+        
+        .btn-delete:hover:not(:disabled) {
+            background: linear-gradient(95deg, #b91c1c, #991b1b);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -7px rgba(220, 38, 38, 0.4);
+        }
+        
+        .btn-delete:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .search-box {
+            border-radius: 0.75rem;
+            border: 1.5px solid #e2e8f0;
+            padding: 0.7rem 1rem 0.7rem 2.5rem;
+        }
+        
+        .search-box:focus {
+            border-color: #1f6e8c;
+            box-shadow: 0 0 0 0.2rem rgba(31, 110, 140, 0.15);
+            outline: none;
+        }
+        
+        .footer {
+            background: #0a2b3c;
+            color: #adb7c2;
+        }
+        
+        .toast-custom {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            z-index: 1100;
+        }
+        
+        .badge-status {
+            background: #e0f2fe;
+            color: #0c4a6e;
+        }
+        
+        .badge-danger {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        @media (max-width: 768px) {
+            .content-card {
+                margin: 1rem;
+            }
+        }
+        
+        /* Custom radio/checkbox style */
+        .customer-selector {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #dc2626;
+        }
+        
+        /* Account summary badge */
+        .account-summary {
+            font-size: 0.75rem;
+            background: #f1f5f9;
+            border-radius: 0.5rem;
+            padding: 0.25rem 0.5rem;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navigation Bar -->
+<nav class="navbar navbar-expand-lg navbar-custom sticky-top py-2">
+    <div class="container px-3 px-lg-4">
+        <a class="navbar-brand fw-bold" href="#">
+            <i class="fas fa-university me-2"></i> Integrity Banking Co.
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="#"><i class="fas fa-tachometer-alt me-1"></i> Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#"><i class="fas fa-user-plus me-1"></i> Add Customer</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="#"><i class="fas fa-user-minus me-1"></i> Delete Customer</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#"><i class="fas fa-users me-1"></i> All Customers</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Main Content - Delete Customer -->
+<div class="container py-5 px-3 px-md-4">
+    <!-- Breadcrumb / Page Header -->
+    <div class="mb-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="#" class="text-decoration-none text-cyan-700">Home</a></li>
+                <li class="breadcrumb-item"><a href="#" class="text-decoration-none text-cyan-700">Customer Management</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Delete Customer</li>
+            </ol>
+        </nav>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h1 class="display-6 fw-bold text-dark mb-2">
+                    <i class="fas fa-user-minus text-danger me-2"></i> Delete Customer
+                </h1>
+                <p class="text-secondary">Select a customer to permanently remove from the Integrity Banking system. This action is irreversible.</p>
+            </div>
+            <div>
+                <span class="badge bg-light text-dark p-2 px-3 rounded-pill shadow-sm">
+                    <i class="fas fa-exclamation-triangle me-1 text-danger"></i> Customer Removal System
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Left Panel: Customer List -->
+        <div class="col-lg-8">
+            <div class="content-card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+                    <h4 class="fw-bold mb-0">
+                        <i class="fas fa-users me-2 text-cyan-600"></i> Registered Customers
+                    </h4>
+                    <div class="position-relative" style="width: 280px;">
+                        <i class="fas fa-search position-absolute" style="left: 12px; top: 50%; transform: translateY(-50%); color: #94a3b8;"></i>
+                        <input type="text" id="searchCustomer" class="search-box w-100 ps-4" placeholder="Search by name, ID, email or phone...">
+                    </div>
+                </div>
+                
+                <!-- Statistics Bar -->
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                    <span class="text-muted small">Total Customers: <strong id="totalCount">0</strong></span>
+                    <span class="text-muted small"><i class="fas fa-chart-line"></i> Active Accounts</span>
+                </div>
+                
+                <!-- Customer List Container -->
+                <div id="customersList" class="vstack gap-3" style="max-height: 550px; overflow-y: auto;">
+                    <!-- Customers will be dynamically loaded here -->
+                    <div class="text-center py-5">
+                        <div class="spinner-border text-cyan-600" role="status">
+                            <span class="visually-hidden">Loading customers...</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- No results message -->
+                <div id="noResults" class="text-center py-5 d-none">
+                    <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">No customers found matching your search.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right Panel: Delete Confirmation -->
+        <div class="col-lg-4">
+            <div class="content-card p-4 sticky-top" style="top: 90px;">
+                <div class="text-center mb-4">
+                    <div class="bg-danger bg-opacity-10 rounded-circle d-inline-flex p-3 mb-2">
+                        <i class="fas fa-exclamation-triangle fa-3x text-danger"></i>
+                    </div>
+                    <h5 class="fw-bold">Permanently Delete Customer</h5>
+                    <p class="text-muted small">Select a customer from the list to enable deletion</p>
+                </div>
+                
+                <div id="selectedCustomerInfo" class="bg-light rounded-3 p-3 mb-4">
+                    <div class="text-center">
+                        <i class="fas fa-user-slash fa-2x text-secondary mb-2"></i>
+                        <p class="text-muted mb-0">No customer selected</p>
+                    </div>
+                </div>
+                
+                <button id="confirmDeleteBtn" class="btn btn-delete text-white w-100 py-3" disabled>
+                    <i class="fas fa-trash-alt me-2"></i> Permanently Delete Customer
+                </button>
+                
+                <div class="alert alert-danger mt-4 small mb-0">
+                    <i class="fas fa-shield-alt me-2"></i>
+                    <strong>Warning:</strong> This action is irreversible. Deleting a customer will permanently remove:
+                    <ul class="mt-2 mb-0 small">
+                        <li>All personal information</li>
+                        <li>Account details & transaction history</li>
+                        <li>Linked cards and beneficiaries</li>
+                        <li>All associated records</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer class="footer mt-5 py-4 text-center">
+    <div class="container">
+        <p class="mb-0 small">© 2025 Integrity Banking Co. — Secure & Trusted Financial Core. Customer deletion requires confirmation.</p>
+    </div>
+</footer>
+
+<!-- Toast Container -->
+<div class="toast-custom" id="toastContainer"></div>
+
+<!-- Bootstrap JS Bundle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // Mock Database: List of customers in Integrity Banking Co.
+    let customers = [
+        { 
+            id: 1001,
+            customerId: "INT45231",
+            title: "Mr.",
+            firstName: "John",
+            lastName: "Anderson",
+            email: "john.anderson@email.com",
+            phone: "+1 (212) 555-1001",
+            mobile: "+1 (212) 555-9001",
+            accountType: "Premium Account",
+            accountBalance: 25480.50,
+            branch: "Downtown Financial Hub",
+            city: "New York",
+            state: "NY",
+            status: "Active",
+            joinDate: "2023-01-15"
+        },
+        { 
+            id: 1002,
+            customerId: "INT45232",
+            title: "Ms.",
+            firstName: "Sarah",
+            lastName: "Johnson",
+            email: "sarah.johnson@email.com",
+            phone: "+1 (212) 555-1002",
+            mobile: "+1 (212) 555-9002",
+            accountType: "Savings Account",
+            accountBalance: 12850.75,
+            branch: "Uptown Business Center",
+            city: "New York",
+            state: "NY",
+            status: "Active",
+            joinDate: "2023-03-20"
+        },
+        { 
+            id: 1003,
+            customerId: "INT45233",
+            title: "Dr.",
+            firstName: "Michael",
+            lastName: "Chen",
+            email: "michael.chen@email.com",
+            phone: "+1 (310) 555-1003",
+            mobile: "+1 (310) 555-9003",
+            accountType: "Business Account",
+            accountBalance: 187650.00,
+            branch: "Westside Community Bank",
+            city: "Los Angeles",
+            state: "CA",
+            status: "Active",
+            joinDate: "2022-11-10"
+        },
+        { 
+            id: 1004,
+            customerId: "INT45234",
+            title: "Mrs.",
+            firstName: "Emily",
+            lastName: "Rodriguez",
+            email: "emily.rodriguez@email.com",
+            phone: "+1 (312) 555-1004",
+            mobile: "+1 (312) 555-9004",
+            accountType: "Savings Account",
+            accountBalance: 5420.25,
+            branch: "Eastside Corporate Branch",
+            city: "Chicago",
+            state: "IL",
+            status: "Active",
+            joinDate: "2024-01-05"
+        },
+        { 
+            id: 1005,
+            customerId: "INT45235",
+            title: "Mr.",
+            firstName: "David",
+            lastName: "Williams",
+            email: "david.williams@email.com",
+            phone: "+1 (713) 555-1005",
+            mobile: "+1 (713) 555-9005",
+            accountType: "Current Account",
+            accountBalance: 32450.00,
+            branch: "Northgate Financial",
+            city: "Houston",
+            state: "TX",
+            status: "Active",
+            joinDate: "2023-08-17"
+        },
+        { 
+            id: 1006,
+            customerId: "INT45236",
+            title: "Ms.",
+            firstName: "Lisa",
+            lastName: "Brown",
+            email: "lisa.brown@email.com",
+            phone: "+1 (305) 555-1006",
+            mobile: "+1 (305) 555-9006",
+            accountType: "Premium Account",
+            accountBalance: 92500.30,
+            branch: "Downtown Financial Hub",
+            city: "Miami",
+            state: "FL",
+            status: "Active",
+            joinDate: "2022-09-22"
+        },
+        { 
+            id: 1007,
+            customerId: "INT45237",
+            title: "Prof.",
+            firstName: "Robert",
+            lastName: "Taylor",
+            email: "robert.taylor@email.com",
+            phone: "+1 (206) 555-1007",
+            mobile: "+1 (206) 555-9007",
+            accountType: "Fixed Deposit",
+            accountBalance: 250000.00,
+            branch: "Westside Community Bank",
+            city: "Seattle",
+            state: "WA",
+            status: "Active",
+            joinDate: "2021-12-03"
+        }
+    ];
+    
+    let selectedCustomerId = null;
+    let currentSearchTerm = '';
+    
+    // Toast notification system
+    function showToastMessage(title, message, type = 'success') {
+        const toastContainer = document.getElementById('toastContainer');
+        const toastId = 'toast_' + Date.now();
+        const icon = type === 'success' ? 'fa-check-circle' : (type === 'danger' ? 'fa-exclamation-triangle' : 'fa-info-circle');
+        const bgClass = type === 'success' ? 'bg-white border-start border-4 border-success' : 
+                      (type === 'danger' ? 'bg-white border-start border-4 border-danger' : 'bg-white border-start border-4 border-info');
+        const toastHtml = `
+            <div id="${toastId}" class="toast align-items-center shadow-lg mb-2 ${bgClass}" role="alert" aria-live="assertive" aria-atomic="true" data-bs-autohide="true" data-bs-delay="4500">
+                <div class="d-flex">
+                    <div class="toast-body">
+                        <i class="fas ${icon} me-2 fs-6 ${type === 'success' ? 'text-success' : (type === 'danger' ? 'text-danger' : 'text-info')}"></i>
+                        <strong>${title}</strong> — ${message}
+                    </div>
+                    <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+            </div>
+        `;
+        toastContainer.insertAdjacentHTML('beforeend', toastHtml);
+        const toastEl = document.getElementById(toastId);
+        const bsToast = new bootstrap.Toast(toastEl, { delay: 4500, animation: true });
+        bsToast.show();
+        toastEl.addEventListener('hidden.bs.toast', () => toastEl.remove());
+    }
+    
+    // Format currency
+    function formatCurrency(amount) {
+        return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
+    }
+    
+    // Render customers list
+    function renderCustomers() {
+        const container = document.getElementById('customersList');
+        const noResultsDiv = document.getElementById('noResults');
+        const totalCountSpan = document.getElementById('totalCount');
+        
+        let filteredCustomers = customers;
+        if (currentSearchTerm.trim() !== '') {
+            const searchLower = currentSearchTerm.toLowerCase();
+            filteredCustomers = customers.filter(customer => 
+                customer.firstName.toLowerCase().includes(searchLower) ||
+                customer.lastName.toLowerCase().includes(searchLower) ||
+                customer.customerId.toLowerCase().includes(searchLower) ||
+                customer.email.toLowerCase().includes(searchLower) ||
+                customer.phone.includes(searchLower) ||
+                customer.city.toLowerCase().includes(searchLower)
+            );
+        }
+        
+        totalCountSpan.textContent = filteredCustomers.length;
+        
+        if (filteredCustomers.length === 0) {
+            container.innerHTML = '';
+            noResultsDiv.classList.remove('d-none');
+            return;
+        }
+        
+        noResultsDiv.classList.add('d-none');
+        
+        container.innerHTML = filteredCustomers.map(customer => `
+            <div class="customer-card p-3 ${selectedCustomerId === customer.id ? 'selected' : ''}" data-customer-id="${customer.id}">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div class="d-flex gap-3 flex-grow-1">
+                        <div class="form-check mt-1">
+                            <input type="radio" name="customerSelector" class="customer-selector form-check-input" value="${customer.id}" ${selectedCustomerId === customer.id ? 'checked' : ''}>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                                <h6 class="fw-bold mb-0">
+                                    ${customer.title} ${customer.firstName} ${customer.lastName}
+                                </h6>
+                                <span class="badge badge-status">${customer.customerId}</span>
+                            </div>
+                            <div class="row g-2 small">
+                                <div class="col-md-6">
+                                    <i class="fas fa-envelope text-cyan-600 me-1"></i> ${customer.email}
+                                </div>
+                                <div class="col-md-6">
+                                    <i class="fas fa-phone text-cyan-600 me-1"></i> ${customer.mobile}
+                                </div>
+                                <div class="col-md-6">
+                                    <i class="fas fa-map-marker-alt text-cyan-600 me-1"></i> ${customer.city}, ${customer.state}
+                                </div>
+                                <div class="col-md-6">
+                                    <i class="fas fa-building text-cyan-600 me-1"></i> ${customer.branch}
+                                </div>
+                                <div class="col-md-6">
+                                    <i class="fas fa-piggy-bank text-cyan-600 me-1"></i> ${customer.accountType}
+                                </div>
+                                <div class="col-md-6">
+                                    <i class="fas fa-dollar-sign text-cyan-600 me-1"></i> Balance: ${formatCurrency(customer.accountBalance)}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-end">
+                        <span class="badge badge-danger">
+                            <i class="fas fa-calendar-alt me-1"></i> Since ${customer.joinDate}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+        
+        // Attach event listeners to cards
+        document.querySelectorAll('.customer-card').forEach(card => {
+            card.addEventListener('click', (e) => {
+                // Don't trigger if clicking on the radio button directly
+                if (e.target.classList.contains('customer-selector') || e.target.closest('.customer-selector')) return;
+                const customerId = parseInt(card.dataset.customerId);
+                selectCustomer(customerId);
+            });
+        });
+        
+        document.querySelectorAll('.customer-selector').forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                const customerId = parseInt(e.target.value);
+                selectCustomer(customerId);
+            });
+        });
+    }
+    
+    // Select a customer
+    function selectCustomer(customerId) {
+        selectedCustomerId = customerId;
+        renderCustomers();
+        updateSelectedCustomerInfo();
+        
+        // Enable delete button
+        const deleteBtn = document.getElementById('confirmDeleteBtn');
+        if (deleteBtn) {
+            deleteBtn.disabled = false;
+        }
+    }
+    
+    // Update right panel with selected customer info
+    function updateSelectedCustomerInfo() {
+        const infoContainer = document.getElementById('selectedCustomerInfo');
+        if (!selectedCustomerId) {
+            infoContainer.innerHTML = `
+                <div class="text-center">
+                    <i class="fas fa-user-slash fa-2x text-secondary mb-2"></i>
+                    <p class="text-muted mb-0">No customer selected</p>
+                </div>
+            `;
+            return;
+        }
+        
+        const customer = customers.find(c => c.id === selectedCustomerId);
+        if (customer) {
+            infoContainer.innerHTML = `
+                <div class="text-start">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <strong class="text-danger"><i class="fas fa-exclamation-circle me-1"></i> Customer to Delete</strong>
+                        <span class="badge bg-danger">${customer.customerId}</span>
+                    </div>
+                    <div class="bg-white rounded-2 p-2 mb-2">
+                        <h6 class="fw-bold mb-1">${customer.title} ${customer.firstName} ${customer.lastName}</h6>
+                        <p class="small text-muted mb-1"><i class="fas fa-envelope me-1"></i> ${customer.email}</p>
+                        <p class="small text-muted mb-1"><i class="fas fa-phone me-1"></i> ${customer.phone}</p>
+                        <p class="small text-muted mb-1"><i class="fas fa-map-marker-alt me-1"></i> ${customer.city}, ${customer.state}</p>
+                    </div>
+                    <div class="bg-white rounded-2 p-2">
+                        <p class="small mb-1"><strong>Account:</strong> ${customer.accountType}</p>
+                        <p class="small mb-1"><strong>Balance:</strong> ${formatCurrency(customer.accountBalance)}</p>
+                        <p class="small mb-1"><strong>Branch:</strong> ${customer.branch}</p>
+                        <p class="small mb-0"><strong>Customer since:</strong> ${customer.joinDate}</p>
+                    </div>
+                </div>
+            `;
+        }
+    }
+    
+    // Delete customer function
+    function deleteCustomer() {
+        if (!selectedCustomerId) {
+            showToastMessage('Error', 'Please select a customer to delete.', 'danger');
+            return;
+        }
+        
+        const customerToDelete = customers.find(c => c.id === selectedCustomerId);
+        if (!customerToDelete) return;
+        
+        // Show confirmation dialog
+        const confirmMessage = `⚠️ PERMANENT DELETION ⚠️\n\nAre you absolutely sure you want to delete "${customerToDelete.title} ${customerToDelete.firstName} ${customerToDelete.lastName}" (${customerToDelete.customerId})?\n\nThis will permanently remove:\n• All personal information\n• Account balance of ${formatCurrency(customerToDelete.accountBalance)}\n• Complete transaction history\n• All linked services\n\nThis action CANNOT be undone.`;
+        
+        if (confirm(confirmMessage)) {
+            // Remove customer from array
+            const customerIndex = customers.findIndex(c => c.id === selectedCustomerId);
+            if (customerIndex !== -1) {
+                const deletedCustomer = customers[customerIndex];
+                customers.splice(customerIndex, 1);
+                
+                // Show success message
+                showToastMessage('Customer Deleted', `${deletedCustomer.title} ${deletedCustomer.firstName} ${deletedCustomer.lastName} (${deletedCustomer.customerId}) has been permanently removed from the system.`, 'success');
+                
+                // Clear selection
+                selectedCustomerId = null;
+                
+                // Disable delete button
+                const deleteBtn = document.getElementById('confirmDeleteBtn');
+                if (deleteBtn) {
+                    deleteBtn.disabled = true;
+                }
+                
+                // Update UI
+                renderCustomers();
+                updateSelectedCustomerInfo();
+                
+                // If no customers left, show message
+                if (customers.length === 0) {
+                    document.getElementById('customersList').innerHTML = `
+                        <div class="text-center py-5">
+                            <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No customers registered. Add a new customer to get started.</p>
+                        </div>
+                    `;
+                }
+            }
+        }
+    }
+    
+    // Search functionality
+    const searchInput = document.getElementById('searchCustomer');
+    if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+            currentSearchTerm = e.target.value;
+            renderCustomers();
+        });
+    }
+    
+    // Confirm delete button
+    const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+    if (confirmDeleteBtn) {
+        confirmDeleteBtn.addEventListener('click', deleteCustomer);
+    }
+    
+    // Initial render
+    renderCustomers();
+    
+    // Welcome message
+    setTimeout(() => {
+        showToastMessage('Customer Management', 'Select any customer from the list to delete. Deleted customers cannot be recovered.', 'info');
+    }, 500);
+</script>
+</body>
+</html>

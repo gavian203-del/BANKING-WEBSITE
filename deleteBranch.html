@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Integrity Banking Co. | Delete Branch</title>
+    <!-- Bootstrap 5 CSS + Icons + Tailwind -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #eef2f9 0%, #d9e2ef 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+        
+        /* Navbar styles */
+        .navbar-custom {
+            background: #0a2b3c !important;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15);
+            border-bottom: 2px solid rgba(91, 192, 255, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            font-size: 1.6rem;
+            color: white !important;
+        }
+        
+        .navbar-brand i {
+            color: #5bc0ff;
+            margin-right: 6px;
+        }
+        
+        .nav-link {
+            color: #f0f9ff !important;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        
+        .nav-link:hover {
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+        }
+        
+        /* Card styles */
+        .content-card {
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(4px);
+            border-radius: 1.75rem;
+            border: 1px solid rgba(255,255,255,0.5);
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.25);
+        }
+        
+        .branch-card {
+            transition: all 0.2s ease;
+            border: 1px solid #e2e8f0;
+            border-radius: 1rem;
+            cursor: pointer;
+        }
+        
+        .branch-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            border-color: #cbd5e1;
+        }
+        
+        .branch-card.selected {
+            background: #f0f9ff;
+            border: 2px solid #1f6e8c;
+            box-shadow: 0 10px 25px -5px rgba(31, 110, 140, 0.2);
+        }
+        
+        .btn-delete {
+            background: linear-gradient(95deg, #dc2626, #b91c1c);
+            border: none;
+            padding: 0.85rem;
+            font-weight: 600;
+            font-size: 1rem;
+            border-radius: 0.75rem;
+            transition: all 0.3s;
+        }
+        
+        .btn-delete:hover:not(:disabled) {
+            background: linear-gradient(95deg, #b91c1c, #991b1b);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -7px rgba(220, 38, 38, 0.4);
+        }
+        
+        .btn-delete:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .search-box {
+            border-radius: 0.75rem;
+            border: 1.5px solid #e2e8f0;
+            padding: 0.7rem 1rem 0.7rem 2.5rem;
+        }
+        
+        .search-box:focus {
+            border-color: #1f6e8c;
+            box-shadow: 0 0 0 0.2rem rgba(31, 110, 140, 0.15);
+            outline: none;
+        }
+        
+        .footer {
+            background: #0a2b3c;
+            color: #adb7c2;
+        }
+        
+        .toast-custom {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            z-index: 1100;
+        }
+        
+        .badge-status {
+            background: #e0f2fe;
+            color: #0c4a6e;
+        }
+        
+        @media (max-width: 768px) {
+            .content-card {
+                margin: 1rem;
+            }
+            .branch-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Custom checkbox style for selection */
+        .branch-selector {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #1f6e8c;
+        }
+        
+        .delete-icon {
+            color: #dc2626;
+            transition: all 0.2s;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navigation Bar -->
+<nav class="navbar navbar-expand-lg navbar-custom sticky-top py-2">
+    <div class="container px-3 px-lg-4">
+        <a class="navbar-brand fw-bold" href="#">
+            <i class="fas fa-university me-2"></i> Integrity Banking Co.
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="#"><i class="fas fa-tachometer-alt me-1"></i> Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#"><i class="fas fa-plus-circle me-1"></i> Add Branch</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="#"><i class="fas fa-trash-alt me-1"></i> Delete Branch</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#"><i class="fas fa-users me-1"></i> Customers</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Main Content - Delete Branch -->
+<div class="container py-5 px-3 px-md-4">
+    <!-- Breadcrumb / Page Header -->
+    <div class="mb-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="#" class="text-decoration-none text-cyan-700">Home</a></li>
+                <li class="breadcrumb-item"><a href="#" class="text-decoration-none text-cyan-700">Branch Management</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Delete Branch</li>
+            </ol>
+        </nav>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h1 class="display-6 fw-bold text-dark mb-2">
+                    <i class="fas fa-trash-alt text-danger me-2"></i> Delete Branch
+                </h1>
+                <p class="text-secondary">Select a branch to remove from the Integrity Banking network. Deleted branches cannot be recovered.</p>
+            </div>
+            <div>
+                <span class="badge bg-light text-dark p-2 px-3 rounded-pill shadow-sm">
+                    <i class="fas fa-building me-1 text-danger"></i> Branch Removal System
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Branch Section -->
+    <div class="row g-4">
+        <!-- Left Panel: Branch List -->
+        <div class="col-lg-8">
+            <div class="content-card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+                    <h4 class="fw-bold mb-0">
+                        <i class="fas fa-code-branch me-2 text-cyan-600"></i> Existing Branches
+                    </h4>
+                    <div class="position-relative" style="width: 250px;">
+                        <i class="fas fa-search position-absolute" style="left: 12px; top: 50%; transform: translateY(-50%); color: #94a3b8;"></i>
+                        <input type="text" id="searchBranch" class="search-box w-100 ps-4" placeholder="Search by name, code or city...">
+                    </div>
+                </div>
+                
+                <!-- Branch List Container -->
+                <div id="branchesList" class="row g-3">
+                    <!-- Branches will be dynamically loaded here -->
+                    <div class="col-12 text-center py-5">
+                        <div class="spinner-border text-cyan-600" role="status">
+                            <span class="visually-hidden">Loading branches...</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- No results message -->
+                <div id="noResults" class="text-center py-5 d-none">
+                    <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">No branches found matching your search.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right Panel: Delete Confirmation -->
+        <div class="col-lg-4">
+            <div class="content-card p-4 sticky-top" style="top: 90px;">
+                <div class="text-center mb-4">
+                    <i class="fas fa-exclamation-triangle fa-3x text-danger mb-2"></i>
+                    <h5 class="fw-bold">Delete Branch</h5>
+                    <p class="text-muted small">Select a branch from the list to enable deletion</p>
+                </div>
+                
+                <div id="selectedBranchInfo" class="bg-light rounded-3 p-3 mb-4 text-center">
+                    <i class="fas fa-building fa-2x text-secondary mb-2"></i>
+                    <p class="text-muted mb-0">No branch selected</p>
+                </div>
+                
+                <button id="confirmDeleteBtn" class="btn btn-delete text-white w-100 py-3" disabled>
+                    <i class="fas fa-trash-alt me-2"></i> Permanently Delete Branch
+                </button>
+                
+                <div class="alert alert-warning mt-4 small mb-0">
+                    <i class="fas fa-shield-alt me-2"></i>
+                    <strong>Warning:</strong> This action is irreversible. All branch data including employees, accounts, and transactions will be permanently removed.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer class="footer mt-5 py-4 text-center">
+    <div class="container">
+        <p class="mb-0 small">© 2025 Integrity Banking Co. — Secure & Trusted Financial Core. Branch deletion requires confirmation.</p>
+    </div>
+</footer>
+
+<!-- Toast Container -->
+<div class="toast-custom" id="toastContainer"></div>
+
+<!-- Bootstrap JS Bundle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // Mock Database: List of branches in Integrity Banking Co.
+    let branches = [
+        { 
+            id: 1, 
+            name: "Downtown Financial Hub", 
+            code: "INT-DT-001", 
+            city: "New York", 
+            state: "NY",
+            address: "123 Wall Street",
+            staffCount: 45,
+            manager: "Sarah Johnson",
+            phone: "+1 (212) 555-0100",
+            email: "downtown@integritybank.com",
+            establishmentDate: "2015-06-15"
+        },
+        { 
+            id: 2, 
+            name: "Uptown Business Center", 
+            code: "INT-UP-002", 
+            city: "New York", 
+            state: "NY",
+            address: "890 Madison Avenue",
+            staffCount: 32,
+            manager: "Michael Chen",
+            phone: "+1 (212) 555-0200",
+            email: "uptown@integritybank.com",
+            establishmentDate: "2017-03-22"
+        },
+        { 
+            id: 3, 
+            name: "Westside Community Bank", 
+            code: "INT-WS-003", 
+            city: "Los Angeles", 
+            state: "CA",
+            address: "456 Sunset Blvd",
+            staffCount: 28,
+            manager: "Emily Rodriguez",
+            phone: "+1 (310) 555-0300",
+            email: "westside@integritybank.com",
+            establishmentDate: "2018-11-10"
+        },
+        { 
+            id: 4, 
+            name: "Eastside Corporate Branch", 
+            code: "INT-ES-004", 
+            city: "Chicago", 
+            state: "IL",
+            address: "777 Michigan Avenue",
+            staffCount: 52,
+            manager: "David Williams",
+            phone: "+1 (312) 555-0400",
+            email: "eastside@integritybank.com",
+            establishmentDate: "2016-09-05"
+        },
+        { 
+            id: 5, 
+            name: "Northgate Financial", 
+            code: "INT-NG-005", 
+            city: "Houston", 
+            state: "TX",
+            address: "234 Main Street",
+            staffCount: 24,
+            manager: "Lisa Brown",
+            phone: "+1 (713) 555-0500",
+            email: "northgate@integritybank.com",
+            establishmentDate: "2019-07-19"
+        },
+        { 
+            id: 6, 
+            name: "Southside Regional Branch", 
+            code: "INT-SR-006", 
+            city: "Miami", 
+            state: "FL",
+            address: "567 Ocean Drive",
+            staffCount: 31,
+            manager: "Carlos Mendez",
+            phone: "+1 (305) 555-0600",
+            email: "southside@integritybank.com",
+            establishmentDate: "2020-02-14"
+        }
+    ];
+    
+    let selectedBranchId = null;
+    let currentSearchTerm = '';
+    
+    // Toast notification system
+    function showToastMessage(title, message, type = 'success') {
+        const toastContainer = document.getElementById('toastContainer');
+        const toastId = 'toast_' + Date.now();
+        const icon = type === 'success' ? 'fa-check-circle' : (type === 'danger' ? 'fa-exclamation-triangle' : 'fa-info-circle');
+        const bgClass = type === 'success' ? 'bg-white border-start border-4 border-success' : 
+                      (type === 'danger' ? 'bg-white border-start border-4 border-danger' : 'bg-white border-start border-4 border-info');
+        const toastHtml = `
+            <div id="${toastId}" class="toast align-items-center shadow-lg mb-2 ${bgClass}" role="alert" aria-live="assertive" aria-atomic="true" data-bs-autohide="true" data-bs-delay="4500">
+                <div class="d-flex">
+                    <div class="toast-body">
+                        <i class="fas ${icon} me-2 fs-6 ${type === 'success' ? 'text-success' : (type === 'danger' ? 'text-danger' : 'text-info')}"></i>
+                        <strong>${title}</strong> — ${message}
+                    </div>
+                    <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+            </div>
+        `;
+        toastContainer.insertAdjacentHTML('beforeend', toastHtml);
+        const toastEl = document.getElementById(toastId);
+        const bsToast = new bootstrap.Toast(toastEl, { delay: 4500, animation: true });
+        bsToast.show();
+        toastEl.addEventListener('hidden.bs.toast', () => toastEl.remove());
+    }
+    
+    // Render branches list
+    function renderBranches() {
+        const container = document.getElementById('branchesList');
+        const noResultsDiv = document.getElementById('noResults');
+        
+        let filteredBranches = branches;
+        if (currentSearchTerm.trim() !== '') {
+            const searchLower = currentSearchTerm.toLowerCase();
+            filteredBranches = branches.filter(branch => 
+                branch.name.toLowerCase().includes(searchLower) ||
+                branch.code.toLowerCase().includes(searchLower) ||
+                branch.city.toLowerCase().includes(searchLower) ||
+                branch.state.toLowerCase().includes(searchLower)
+            );
+        }
+        
+        if (filteredBranches.length === 0) {
+            container.innerHTML = '';
+            noResultsDiv.classList.remove('d-none');
+            return;
+        }
+        
+        noResultsDiv.classList.add('d-none');
+        
+        container.innerHTML = filteredBranches.map(branch => `
+            <div class="col-md-6 col-xl-6">
+                <div class="branch-card p-3 ${selectedBranchId === branch.id ? 'selected' : ''}" data-branch-id="${branch.id}">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div class="d-flex align-items-center gap-2">
+                            <input type="radio" name="branchSelector" class="branch-selector" value="${branch.id}" ${selectedBranchId === branch.id ? 'checked' : ''}>
+                            <h6 class="fw-bold mb-0">${branch.name}</h6>
+                        </div>
+                        <span class="badge badge-status">${branch.code}</span>
+                    </div>
+                    <div class="ms-4 ps-1">
+                        <p class="small text-muted mb-1">
+                            <i class="fas fa-map-marker-alt me-1 text-cyan-600"></i> ${branch.city}, ${branch.state}
+                        </p>
+                        <p class="small text-muted mb-1">
+                            <i class="fas fa-user-tie me-1 text-cyan-600"></i> Manager: ${branch.manager}
+                        </p>
+                        <p class="small text-muted mb-0">
+                            <i class="fas fa-users me-1 text-cyan-600"></i> Staff: ${branch.staffCount} employees
+                        </p>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+        
+        // Attach event listeners to new cards
+        document.querySelectorAll('.branch-card').forEach(card => {
+            card.addEventListener('click', (e) => {
+                // Don't trigger if clicking on the radio button directly (it will trigger separately)
+                if (e.target.classList.contains('branch-selector')) return;
+                const branchId = parseInt(card.dataset.branchId);
+                selectBranch(branchId);
+            });
+        });
+        
+        document.querySelectorAll('.branch-selector').forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                const branchId = parseInt(e.target.value);
+                selectBranch(branchId);
+            });
+        });
+    }
+    
+    // Select a branch
+    function selectBranch(branchId) {
+        selectedBranchId = branchId;
+        renderBranches();
+        updateSelectedBranchInfo();
+        
+        // Enable delete button
+        const deleteBtn = document.getElementById('confirmDeleteBtn');
+        if (deleteBtn) {
+            deleteBtn.disabled = false;
+        }
+    }
+    
+    // Update right panel with selected branch info
+    function updateSelectedBranchInfo() {
+        const infoContainer = document.getElementById('selectedBranchInfo');
+        if (!selectedBranchId) {
+            infoContainer.innerHTML = `
+                <i class="fas fa-building fa-2x text-secondary mb-2"></i>
+                <p class="text-muted mb-0">No branch selected</p>
+            `;
+            return;
+        }
+        
+        const branch = branches.find(b => b.id === selectedBranchId);
+        if (branch) {
+            infoContainer.innerHTML = `
+                <div class="text-start">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <strong class="text-danger"><i class="fas fa-exclamation-circle me-1"></i> Branch to Delete</strong>
+                        <span class="badge bg-danger">${branch.code}</span>
+                    </div>
+                    <h6 class="fw-bold mb-2">${branch.name}</h6>
+                    <p class="small mb-1"><i class="fas fa-map-marker-alt me-1 text-cyan-600"></i> ${branch.address}</p>
+                    <p class="small mb-1"><i class="fas fa-city me-1 text-cyan-600"></i> ${branch.city}, ${branch.state}</p>
+                    <p class="small mb-1"><i class="fas fa-user-tie me-1 text-cyan-600"></i> Manager: ${branch.manager}</p>
+                    <p class="small mb-1"><i class="fas fa-users me-1 text-cyan-600"></i> Staff: ${branch.staffCount} employees</p>
+                    <p class="small mb-0"><i class="fas fa-calendar me-1 text-cyan-600"></i> Since: ${branch.establishmentDate}</p>
+                </div>
+            `;
+        }
+    }
+    
+    // Delete branch function
+    function deleteBranch() {
+        if (!selectedBranchId) {
+            showToastMessage('Error', 'Please select a branch to delete.', 'danger');
+            return;
+        }
+        
+        const branchToDelete = branches.find(b => b.id === selectedBranchId);
+        if (!branchToDelete) return;
+        
+        // Show confirmation dialog
+        const confirmMessage = `Are you sure you want to permanently delete "${branchToDelete.name}" (${branchToDelete.code})?\n\nThis action cannot be undone and will remove all associated data including employee records, customer accounts, and transaction history.`;
+        
+        if (confirm(confirmMessage)) {
+            // Remove branch from array
+            const branchIndex = branches.findIndex(b => b.id === selectedBranchId);
+            if (branchIndex !== -1) {
+                branches.splice(branchIndex, 1);
+                
+                // Show success message
+                showToastMessage('Branch Deleted', `"${branchToDelete.name}" has been permanently removed from the system.`, 'success');
+                
+                // Clear selection
+                selectedBranchId = null;
+                
+                // Disable delete button
+                const deleteBtn = document.getElementById('confirmDeleteBtn');
+                if (deleteBtn) {
+                    deleteBtn.disabled = true;
+                }
+                
+                // Update UI
+                renderBranches();
+                updateSelectedBranchInfo();
+                
+                // If no branches left, show message
+                if (branches.length === 0) {
+                    document.getElementById('branchesList').innerHTML = `
+                        <div class="col-12 text-center py-5">
+                            <i class="fas fa-building fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No branches available. Add a new branch to get started.</p>
+                        </div>
+                    `;
+                }
+            }
+        }
+    }
+    
+    // Search functionality
+    const searchInput = document.getElementById('searchBranch');
+    if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+            currentSearchTerm = e.target.value;
+            renderBranches();
+        });
+    }
+    
+    // Confirm delete button
+    const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+    if (confirmDeleteBtn) {
+        confirmDeleteBtn.addEventListener('click', deleteBranch);
+    }
+    
+    // Initial render
+    renderBranches();
+    
+    // Welcome message
+    setTimeout(() => {
+        showToastMessage('Branch Management', 'Select any branch from the list to delete it. Deleted branches cannot be recovered.', 'info');
+    }, 500);
+</script>
+</body>
+</html>

@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Integrity Banking Co. | Admin Dashboard</title>
+    <!-- Bootstrap 5 CSS + Icons + Tailwind -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #eef2f9 0%, #d9e2ef 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+        
+        /* Navbar styles - clean, always visible, no toggle */
+        .navbar-custom {
+            background: #0a2b3c !important;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.02);
+            border-bottom: 2px solid rgba(91, 192, 255, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+            width: 100%;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            font-size: 1.6rem;
+            color: white !important;
+        }
+        
+        .navbar-brand i {
+            color: #5bc0ff;
+            margin-right: 6px;
+        }
+        
+        /* Dropdown menu styling */
+        .dropdown-menu {
+            border-radius: 1rem;
+            border: none;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.25);
+            background: rgba(255, 255, 255, 0.98);
+            padding: 0.5rem 0;
+            margin-top: 0.6rem;
+            transition: all 0.2s ease;
+            z-index: 1050;
+        }
+        
+        .dropdown-item {
+            padding: 0.65rem 1.8rem;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            color: #1e2f3e;
+            cursor: pointer;
+        }
+        
+        .dropdown-item i {
+            width: 1.6rem;
+            color: #1f6e8c;
+            transition: transform 0.15s;
+        }
+        
+        .dropdown-item:hover {
+            background: #eef4fc;
+            transform: translateX(4px);
+            color: #0a4b62;
+        }
+        
+        .dropdown-item:hover i {
+            transform: scale(1.05);
+            color: #0f5e7c;
+        }
+        
+        .nav-link.dropdown-toggle {
+            color: #f0f9ff !important;
+            font-weight: 600;
+            padding: 0.7rem 1.2rem;
+            border-radius: 40px;
+            transition: all 0.2s;
+            margin: 0 2px;
+            background: transparent;
+        }
+        
+        .nav-link.dropdown-toggle:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: white !important;
+            transform: translateY(-1px);
+        }
+        
+        .nav-link.dropdown-toggle i {
+            margin-right: 8px;
+            font-size: 0.95rem;
+        }
+        
+        /* Main content card styles */
+        .hero-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+            border-radius: 2rem;
+            border: 1px solid rgba(255,255,255,0.5);
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.2);
+        }
+        
+        .stat-card {
+            transition: transform 0.25s ease, box-shadow 0.3s;
+            border-radius: 1.5rem;
+            border: none;
+            background: white;
+            cursor: pointer;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .btn-outline-custom {
+            border: 1px solid #1f6e8c;
+            color: #1f6e8c;
+            border-radius: 40px;
+            padding: 0.4rem 1.2rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        
+        .btn-outline-custom:hover {
+            background: #1f6e8c;
+            color: white;
+            transform: scale(0.98);
+        }
+        
+        .footer {
+            background: #0a2b3c;
+            color: #adb7c2;
+        }
+        
+        .quick-action {
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        
+        .quick-action:hover {
+            background: #f1f9fe;
+            border-left: 4px solid #1f6e8c;
+            transform: translateX(5px);
+        }
+        
+        /* CRITICAL: Completely remove toggle button from all screen sizes */
+        .navbar-toggler {
+            display: none !important;
+        }
+        
+        /* Force navbar collapse to always be visible */
+        .navbar-collapse {
+            display: flex !important;
+            flex-basis: auto;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+        
+        /* Responsive adjustments - menu stays visible but wraps on mobile */
+        @media (max-width: 992px) {
+            .navbar-nav {
+                flex-wrap: wrap;
+                justify-content: flex-end;
+                margin-top: 0;
+                gap: 0.25rem;
+            }
+            .nav-item.dropdown {
+                margin-bottom: 0;
+            }
+            .dropdown-menu {
+                position: absolute;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .navbar > .container {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .navbar-brand {
+                text-align: center;
+                margin-bottom: 0.75rem;
+            }
+            
+            .navbar-collapse {
+                width: 100%;
+            }
+            
+            .navbar-nav {
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 0.5rem;
+                width: 100%;
+            }
+            
+            .nav-item {
+                margin: 0;
+            }
+            
+            .nav-link.dropdown-toggle {
+                padding: 0.5rem 1rem;
+                font-size: 0.9rem;
+            }
+            
+            .dropdown-menu {
+                position: absolute;
+                min-width: 200px;
+                left: auto;
+                right: 0;
+            }
+        }
+        
+        /* Toast notification */
+        .toast-custom {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            z-index: 1100;
+        }
+        
+        /* Active navbar item */
+        .nav-item.dropdown.show .nav-link {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+        
+        /* Container flex adjustments */
+        .navbar > .container {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .navbar-nav {
+            flex-direction: row;
+            margin-left: auto;
+        }
+        
+        @media (max-width: 768px) {
+            .navbar-nav {
+                margin-left: 0;
+                justify-content: center;
+            }
+            .ms-auto {
+                margin-left: auto !important;
+                margin-right: auto !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar with 4 dropdown menus - TOGGLE BUTTON COMPLETELY REMOVED (always visible on all devices) -->
+<nav class="navbar navbar-expand-lg navbar-custom sticky-top py-2">
+    <div class="container px-3 px-lg-4">
+        <a class="navbar-brand fw-bold" href="#">
+            <i class="fas fa-university me-2"></i> Integrity Banking Co.
+        </a>
+        <!-- No toggler button - menu always visible -->
+        <div class="collapse navbar-collapse" id="mainNavbar">
+            <ul class="navbar-nav ms-auto mb-2 mb-lg-0 gap-1 gap-lg-2">
+                <!-- 1. Branch Dropdown -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" id="branchDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-code-branch"></i> Branch
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="branchDropdown">
+                        <li><a class="dropdown-item" href="#" data-action="addBranch"><i class="fas fa-plus-circle me-2"></i> Add New Branch</a></li>
+                        <li><a class="dropdown-item" href="#" data-action="deleteBranch"><i class="fas fa-trash-alt me-2"></i> Delete Branch</a></li>
+                        <li><a class="dropdown-item" href="#" data-action="updateBranch"><i class="fas fa-pen-alt me-2"></i> Update Branch Details</a></li>
+                    </ul>
+                </li>
+                <!-- 2. Customer Dropdown -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" id="customerDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-users"></i> Customer
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="customerDropdown">
+                        <li><a class="dropdown-item" href="#" data-action="addCustomer"><i class="fas fa-user-plus me-2"></i> Add Customer</a></li>
+                        <li><a class="dropdown-item" href="#" data-action="deleteCustomer"><i class="fas fa-user-minus me-2"></i> Delete Customer</a></li>
+                        <li><a class="dropdown-item" href="#" data-action="updateCustomer"><i class="fas fa-user-edit me-2"></i> Update Customer Data</a></li>
+                    </ul>
+                </li>
+                <!-- 3. Transaction Dropdown -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" id="transactionDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-exchange-alt"></i> Transaction
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="transactionDropdown">
+                        <li><a class="dropdown-item" href="#" data-action="deposit"><i class="fas fa-arrow-down me-2 text-success"></i> Deposit</a></li>
+                        <li><a class="dropdown-item" href="#" data-action="withdraw"><i class="fas fa-arrow-up me-2 text-danger"></i> Withdraw</a></li>
+                    </ul>
+                </li>
+                <!-- 4. Employee Dropdown -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" id="employeeDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-id-badge"></i> Employee
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="employeeDropdown">
+                        <li><a class="dropdown-item" href="#" data-action="addEmployee"><i class="fas fa-briefcase me-2"></i> Add New Emp.</a></li>
+                        <li><a class="dropdown-item" href="#" data-action="deleteEmployee"><i class="fas fa-user-slash me-2"></i> Delete Emp.</a></li>
+                        <li><a class="dropdown-item" href="#" data-action="updateEmployee"><i class="fas fa-sync-alt me-2"></i> Update Emp Data</a></li>
+                    </ul>
+                </li>
+            </ul>
+            <!-- Admin badge -->
+            <div class="ms-0 ms-lg-3 mt-2 mt-lg-0">
+                <span class="badge bg-white/20 text-white rounded-pill px-3 py-2" style="background: rgba(255,255,255,0.2);">
+                    <i class="fas fa-shield-alt me-1"></i> Admin
+                </span>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Main Dashboard Content -->
+<div class="container py-5 px-3 px-md-4">
+    <!-- Welcome & Hero Section -->
+    <div class="hero-card p-4 p-md-5 mb-5 text-center text-md-start">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="display-5 fw-bold text-dark">Bank Management <span class="text-cyan-700">Dashboard</span></h1>
+                <p class="lead text-secondary mt-2">Manage branches, customers, transactions & employees seamlessly with our secure platform.</p>
+                <div class="mt-3 d-flex flex-wrap gap-2 justify-content-center justify-content-md-start">
+                    <span class="badge bg-light text-dark p-2 px-3 rounded-pill"><i class="fas fa-check-circle text-cyan-600"></i> Real-time</span>
+                    <span class="badge bg-light text-dark p-2 px-3 rounded-pill"><i class="fas fa-lock text-cyan-600"></i> Encrypted</span>
+                    <span class="badge bg-light text-dark p-2 px-3 rounded-pill"><i class="fas fa-chart-line text-cyan-600"></i> Live Updates</span>
+                </div>
+            </div>
+            <div class="col-md-4 text-center mt-3 mt-md-0">
+                <i class="fas fa-chart-line text-cyan-700" style="font-size: 5rem; opacity: 0.7;"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats Cards -->
+    <div class="row g-4 mb-5">
+        <div class="col-sm-6 col-lg-3">
+            <div class="stat-card p-4 shadow-sm h-100">
+                <div class="d-flex align-items-center">
+                    <div class="bg-cyan-100 rounded-circle p-3 me-3" style="background:#e1f0f5;">
+                        <i class="fas fa-code-branch text-cyan-700 fs-4"></i>
+                    </div>
+                    <div>
+                        <h6 class="text-secondary mb-0">Total Branches</h6>
+                        <h2 class="fw-bold mb-0" id="branchCount">12</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="stat-card p-4 shadow-sm h-100">
+                <div class="d-flex align-items-center">
+                    <div class="bg-cyan-100 rounded-circle p-3 me-3" style="background:#e1f0f5;">
+                        <i class="fas fa-users text-cyan-700 fs-4"></i>
+                    </div>
+                    <div>
+                        <h6 class="text-secondary mb-0">Customers</h6>
+                        <h2 class="fw-bold mb-0" id="customerCount">245</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="stat-card p-4 shadow-sm h-100">
+                <div class="d-flex align-items-center">
+                    <div class="bg-cyan-100 rounded-circle p-3 me-3" style="background:#e1f0f5;">
+                        <i class="fas fa-dollar-sign text-cyan-700 fs-4"></i>
+                    </div>
+                    <div>
+                        <h6 class="text-secondary mb-0">Today's Volume</h6>
+                        <h2 class="fw-bold mb-0">$1.28M</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="stat-card p-4 shadow-sm h-100">
+                <div class="d-flex align-items-center">
+                    <div class="bg-cyan-100 rounded-circle p-3 me-3" style="background:#e1f0f5;">
+                        <i class="fas fa-id-badge text-cyan-700 fs-4"></i>
+                    </div>
+                    <div>
+                        <h6 class="text-secondary mb-0">Employees</h6>
+                        <h2 class="fw-bold mb-0" id="employeeCount">86</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity & Quick Actions Panel -->
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="bg-white rounded-3 p-4 shadow-sm h-100">
+                <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
+                    <h5 class="fw-bold mb-0"><i class="fas fa-clock me-2 text-cyan-600"></i> Recent Transactions</h5>
+                    <span class="badge bg-soft-cyan rounded-pill text-cyan-800">Live demo</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr><th>ID</th><th>Customer</th><th>Type</th><th>Amount</th><th>Branch</th></tr>
+                        </thead>
+                        <tbody id="recentTransactionsTable">
+                            <tr><td>#T10234</td><td>Sarah Johnson</td><td><span class="badge bg-success bg-opacity-10 text-success">Deposit</span></td><td>$4,500</td><td>Downtown</td></tr>
+                            <tr><td>#T10235</td><td>Michael Chen</td><td><span class="badge bg-danger bg-opacity-10 text-danger">Withdraw</span></td><td>$1,200</td><td>Uptown</td></tr>
+                            <tr><td>#T10236</td><td>Emma Davis</td><td><span class="badge bg-success bg-opacity-10 text-success">Deposit</span></td><td>$8,750</td><td>Westside</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="text-center mt-2">
+                    <button class="btn btn-outline-custom btn-sm" id="refreshDemoBtn"><i class="fas fa-sync-alt"></i> Simulate new transaction</button>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="bg-white rounded-3 p-4 shadow-sm h-100">
+                <h5 class="fw-bold mb-3"><i class="fas fa-bolt me-2 text-cyan-600"></i> Quick Actions</h5>
+                <div class="vstack gap-2">
+                    <div class="quick-action p-3 rounded-3 border d-flex justify-content-between align-items-center" data-quick="addCustomer">
+                        <span><i class="fas fa-user-plus text-cyan-600 me-2"></i> Add new customer</span> <i class="fas fa-chevron-right text-secondary"></i>
+                    </div>
+                    <div class="quick-action p-3 rounded-3 border d-flex justify-content-between align-items-center" data-quick="deposit">
+                        <span><i class="fas fa-hand-holding-usd text-cyan-600 me-2"></i> Make a deposit</span> <i class="fas fa-chevron-right text-secondary"></i>
+                    </div>
+                    <div class="quick-action p-3 rounded-3 border d-flex justify-content-between align-items-center" data-quick="updateBranch">
+                        <span><i class="fas fa-building text-cyan-600 me-2"></i> Update branch details</span> <i class="fas fa-chevron-right text-secondary"></i>
+                    </div>
+                    <div class="quick-action p-3 rounded-3 border d-flex justify-content-between align-items-center" data-quick="addEmployee">
+                        <span><i class="fas fa-user-tie text-cyan-600 me-2"></i> Register new employee</span> <i class="fas fa-chevron-right text-secondary"></i>
+                    </div>
+                </div>
+                <div class="alert alert-light mt-4 mb-0 small">
+                    <i class="fas fa-info-circle text-cyan-600"></i> All actions trigger demo notifications & update dashboard stats (simulated).
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="footer mt-5 py-4 text-center">
+    <div class="container">
+        <p class="mb-0 small">© 2025 Integrity Banking Co. — Secure & Trusted Financial Core. All demo actions are for UI representation.</p>
+    </div>
+</footer>
+
+<!-- Toast Container -->
+<div class="toast-custom" id="toastContainer"></div>
+
+<!-- Bootstrap JS Bundle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Simulated database state
+    let branchCount = 12;
+    let customerCount = 245;
+    let employeeCount = 86;
+    
+    function updateStatsUI() {
+        document.getElementById('branchCount').innerText = branchCount;
+        document.getElementById('customerCount').innerText = customerCount;
+        document.getElementById('employeeCount').innerText = employeeCount;
+    }
+    
+    // Toast notification system
+    function showMessage(title, message, type = 'success') {
+        const toastContainer = document.getElementById('toastContainer');
+        const toastId = 'toast_' + Date.now();
+        const icon = type === 'success' ? 'fa-check-circle' : (type === 'danger' ? 'fa-exclamation-triangle' : 'fa-info-circle');
+        const bgClass = type === 'success' ? 'bg-white border-start border-4 border-success' : (type === 'danger' ? 'bg-white border-start border-4 border-danger' : 'bg-white border-start border-4 border-info');
+        const toastHtml = `
+            <div id="${toastId}" class="toast align-items-center shadow-lg mb-2 ${bgClass}" role="alert" aria-live="assertive" aria-atomic="true" data-bs-autohide="true" data-bs-delay="4000">
+                <div class="d-flex">
+                    <div class="toast-body">
+                        <i class="fas ${icon} me-2 fs-6 ${type === 'success' ? 'text-success' : (type === 'danger' ? 'text-danger' : 'text-info')}"></i>
+                        <strong>${title}</strong> — ${message}
+                    </div>
+                    <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+            </div>
+        `;
+        toastContainer.insertAdjacentHTML('beforeend', toastHtml);
+        const toastEl = document.getElementById(toastId);
+        const bsToast = new bootstrap.Toast(toastEl, { delay: 3800, animation: true });
+        bsToast.show();
+        toastEl.addEventListener('hidden.bs.toast', () => toastEl.remove());
+    }
+    
+    // Action handlers
+    function handleBranchAdd() { branchCount++; updateStatsUI(); showMessage("Branch Added", `New branch added successfully. Total branches: ${branchCount}`, "success"); }
+    function handleBranchDelete() { if(branchCount>1){ branchCount--; updateStatsUI(); showMessage("Branch Deleted", `Branch removed. Remaining branches: ${branchCount}`, "success"); } else { showMessage("Cannot Delete", "At least one branch must exist.", "danger"); } }
+    function handleBranchUpdate() { showMessage("Branch Updated", `Branch details have been updated successfully.`, "success"); }
+    function handleCustomerAdd() { customerCount++; updateStatsUI(); showMessage("Customer Added", `New customer added. Total customers: ${customerCount}`, "success"); }
+    function handleCustomerDelete() { if(customerCount>0){ customerCount--; updateStatsUI(); showMessage("Customer Deleted", `Customer removed from records.`, "success"); } else { showMessage("Error", "No customers to delete.", "danger"); } }
+    function handleCustomerUpdate() { showMessage("Customer Updated", `Customer data has been updated.`, "success"); }
+    function handleDeposit() { showMessage("Deposit Successful", `Amount has been deposited to the account.`, "success"); }
+    function handleWithdraw() { showMessage("Withdrawal Processed", `Withdrawal completed successfully.`, "success"); }
+    function handleEmployeeAdd() { employeeCount++; updateStatsUI(); showMessage("Employee Added", `New employee joined. Total staff: ${employeeCount}`, "success"); }
+    function handleEmployeeDelete() { if(employeeCount>0){ employeeCount--; updateStatsUI(); showMessage("Employee Deleted", `Employee removed from records.`, "success"); } else { showMessage("Error", "No employees to delete.", "danger"); } }
+    function handleEmployeeUpdate() { showMessage("Employee Updated", `Employee data has been updated.`, "success"); }
+    
+    const actionMap = {
+        'addBranch': handleBranchAdd, 'deleteBranch': handleBranchDelete, 'updateBranch': handleBranchUpdate,
+        'addCustomer': handleCustomerAdd, 'deleteCustomer': handleCustomerDelete, 'updateCustomer': handleCustomerUpdate,
+        'deposit': handleDeposit, 'withdraw': handleWithdraw,
+        'addEmployee': handleEmployeeAdd, 'deleteEmployee': handleEmployeeDelete, 'updateEmployee': handleEmployeeUpdate
+    };
+    
+    // Attach event listeners to dropdown items
+    document.querySelectorAll('.dropdown-item[data-action]').forEach(item => {
+        item.addEventListener('click', (e) => {
+            e.preventDefault();
+            const action = item.getAttribute('data-action');
+            if(actionMap[action]) actionMap[action]();
+            else showMessage("Feature", `Action is under development.`, "info");
+        });
+    });
+    
+    // Quick actions panel clicks
+    document.querySelectorAll('.quick-action').forEach(qa => {
+        qa.addEventListener('click', () => {
+            const quickType = qa.getAttribute('data-quick');
+            if(quickType && actionMap[quickType]) actionMap[quickType]();
+            else showMessage("Quick Action", "Feature ready for use.", "info");
+        });
+    });
+    
+    // Simulate new transaction
+    const refreshBtn = document.getElementById('refreshDemoBtn');
+    const transactionTable = document.getElementById('recentTransactionsTable');
+    const demoTransactions = [
+        { id: '#T11001', cust: 'Olivia Martinez', type: 'Deposit', amt: '$3,250', branch: 'Main' },
+        { id: '#T11002', cust: 'James Wilson', type: 'Withdraw', amt: '$750', branch: 'Eastside' },
+        { id: '#T11003', cust: 'Aisha Khan', type: 'Deposit', amt: '$12,400', branch: 'Downtown' },
+        { id: '#T11004', cust: 'Robert Taylor', type: 'Withdraw', amt: '$2,100', branch: 'Northside' }
+    ];
+    let tIndex = 0;
+    refreshBtn.addEventListener('click', () => {
+        const newTx = demoTransactions[tIndex % demoTransactions.length];
+        const badgeClass = newTx.type === 'Deposit' ? 'bg-success bg-opacity-10 text-success' : 'bg-danger bg-opacity-10 text-danger';
+        const newRow = document.createElement('tr');
+        newRow.innerHTML = `<td>${newTx.id}</td><td>${newTx.cust}</td><td><span class="badge ${badgeClass}">${newTx.type}</span></td><td>${newTx.amt}</td><td>${newTx.branch}</td>`;
+        transactionTable.prepend(newRow);
+        if(transactionTable.children.length > 5) transactionTable.removeChild(transactionTable.lastChild);
+        showMessage("Live Transaction", `${newTx.type} of ${newTx.amt} by ${newTx.cust}`, "success");
+        tIndex++;
+    });
+    
+    updateStatsUI();
+    
+    // Welcome message
+    setTimeout(() => {
+        showMessage("Welcome Back", "Integrity Banking Co. Dashboard is ready. Use the navbar dropdowns above to manage operations.", "info");
+    }, 500);
+</script>
+</body>
+</html>

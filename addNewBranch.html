@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Integrity Banking Co. | Add New Branch</title>
+    <!-- Bootstrap 5 CSS + Icons + Tailwind -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #eef2f9 0%, #d9e2ef 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+        
+        /* Navbar styles */
+        .navbar-custom {
+            background: #0a2b3c !important;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15);
+            border-bottom: 2px solid rgba(91, 192, 255, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            font-size: 1.6rem;
+            color: white !important;
+        }
+        
+        .navbar-brand i {
+            color: #5bc0ff;
+            margin-right: 6px;
+        }
+        
+        .nav-link {
+            color: #f0f9ff !important;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        
+        .nav-link:hover {
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+        }
+        
+        /* Form card styles */
+        .form-card {
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(4px);
+            border-radius: 1.75rem;
+            border: 1px solid rgba(255,255,255,0.5);
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.25);
+            transition: transform 0.2s ease, box-shadow 0.3s;
+        }
+        
+        .form-card:hover {
+            box-shadow: 0 30px 50px -15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: #1e3a4b;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+        
+        .form-control, .form-select {
+            border: 1.5px solid #e2e8f0;
+            border-radius: 0.75rem;
+            padding: 0.7rem 1rem;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #1f6e8c;
+            box-shadow: 0 0 0 0.2rem rgba(31, 110, 140, 0.15);
+            outline: none;
+        }
+        
+        .btn-submit {
+            background: linear-gradient(95deg, #0e5e7a, #1287a8);
+            border: none;
+            padding: 0.85rem;
+            font-weight: 600;
+            font-size: 1rem;
+            border-radius: 0.75rem;
+            transition: all 0.3s;
+        }
+        
+        .btn-submit:hover {
+            background: linear-gradient(95deg, #0c4b63, #0f7290);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -7px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn-reset {
+            border: 1.5px solid #cbd5e1;
+            background: white;
+            color: #475569;
+            font-weight: 500;
+            border-radius: 0.75rem;
+            transition: all 0.2s;
+        }
+        
+        .btn-reset:hover {
+            background: #f8fafc;
+            border-color: #1f6e8c;
+            color: #1f6e8c;
+        }
+        
+        .input-icon {
+            position: relative;
+        }
+        
+        .input-icon i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+        }
+        
+        .input-icon .form-control {
+            padding-left: 2.5rem;
+        }
+        
+        .staff-item {
+            background: #f8fafc;
+            border-radius: 0.75rem;
+            padding: 0.5rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.2s;
+        }
+        
+        .staff-item:hover {
+            background: #f1f5f9;
+        }
+        
+        .footer {
+            background: #0a2b3c;
+            color: #adb7c2;
+        }
+        
+        /* Toast notification */
+        .toast-custom {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            z-index: 1100;
+        }
+        
+        @media (max-width: 768px) {
+            .form-card {
+                margin: 1rem;
+            }
+            .navbar-brand {
+                font-size: 1.2rem;
+            }
+        }
+        
+        .required-field::after {
+            content: " *";
+            color: #dc2626;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navigation Bar -->
+<nav class="navbar navbar-expand-lg navbar-custom sticky-top py-2">
+    <div class="container px-3 px-lg-4">
+        <a class="navbar-brand fw-bold" href="#">
+            <i class="fas fa-university me-2"></i> Integrity Banking Co.
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="#"><i class="fas fa-tachometer-alt me-1"></i> Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="#"><i class="fas fa-code-branch me-1"></i> Add Branch</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#"><i class="fas fa-users me-1"></i> Customers</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#"><i class="fas fa-id-badge me-1"></i> Employees</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Main Content - Add New Branch Form -->
+<div class="container py-5 px-3 px-md-4">
+    <!-- Breadcrumb / Page Header -->
+    <div class="mb-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="#" class="text-decoration-none text-cyan-700">Home</a></li>
+                <li class="breadcrumb-item"><a href="#" class="text-decoration-none text-cyan-700">Branch Management</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Add New Branch</li>
+            </ol>
+        </nav>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h1 class="display-6 fw-bold text-dark mb-2">
+                    <i class="fas fa-plus-circle text-cyan-700 me-2"></i> Add New Branch
+                </h1>
+                <p class="text-secondary">Fill in the details below to register a new branch in the Integrity Banking network.</p>
+            </div>
+            <div>
+                <span class="badge bg-light text-dark p-2 px-3 rounded-pill shadow-sm">
+                    <i class="fas fa-building me-1 text-cyan-600"></i> New Branch Registration
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Branch Registration Form Card -->
+    <div class="form-card p-4 p-md-5">
+        <form id="addBranchForm" action="#" method="POST">
+            <div class="row g-4">
+                <!-- Branch Name -->
+                <div class="col-md-6">
+                    <label for="branchName" class="form-label required-field">
+                        <i class="fas fa-store me-1 text-cyan-600"></i> Branch Name
+                    </label>
+                    <div class="input-icon">
+                        <i class="fas fa-building"></i>
+                        <input type="text" class="form-control" id="branchName" name="branchName" 
+                               placeholder="e.g., Integrity Banking - Downtown Branch" required>
+                    </div>
+                    <div class="invalid-feedback" id="branchNameError">Please enter a branch name.</div>
+                </div>
+
+                <!-- Branch Code -->
+                <div class="col-md-6">
+                    <label for="branchCode" class="form-label required-field">
+                        <i class="fas fa-barcode me-1 text-cyan-600"></i> Branch Code
+                    </label>
+                    <div class="input-icon">
+                        <i class="fas fa-tag"></i>
+                        <input type="text" class="form-control" id="branchCode" name="branchCode" 
+                               placeholder="e.g., INT-DT-001" required>
+                    </div>
+                    <small class="text-muted">Unique identifier for the branch</small>
+                </div>
+
+                <!-- Address Line 1 -->
+                <div class="col-md-12">
+                    <label for="addressLine1" class="form-label required-field">
+                        <i class="fas fa-location-dot me-1 text-cyan-600"></i> Address Line 1
+                    </label>
+                    <input type="text" class="form-control" id="addressLine1" name="addressLine1" 
+                           placeholder="Street address, P.O. Box" required>
+                </div>
+
+                <!-- Address Line 2 -->
+                <div class="col-md-12">
+                    <label for="addressLine2" class="form-label">
+                        <i class="fas fa-map-pin me-1 text-cyan-600"></i> Address Line 2 (Optional)
+                    </label>
+                    <input type="text" class="form-control" id="addressLine2" name="addressLine2" 
+                           placeholder="Apartment, suite, unit, building, floor, etc.">
+                </div>
+
+                <!-- City -->
+                <div class="col-md-4">
+                    <label for="city" class="form-label required-field">
+                        <i class="fas fa-city me-1 text-cyan-600"></i> City
+                    </label>
+                    <input type="text" class="form-control" id="city" name="city" 
+                           placeholder="e.g., New York" required>
+                </div>
+
+                <!-- State / Province -->
+                <div class="col-md-4">
+                    <label for="state" class="form-label required-field">
+                        <i class="fas fa-map-marked-alt me-1 text-cyan-600"></i> State / Province
+                    </label>
+                    <input type="text" class="form-control" id="state" name="state" 
+                           placeholder="e.g., NY" required>
+                </div>
+
+                <!-- ZIP / Postal Code -->
+                <div class="col-md-4">
+                    <label for="zipCode" class="form-label required-field">
+                        <i class="fas fa-mail-bulk me-1 text-cyan-600"></i> ZIP / Postal Code
+                    </label>
+                    <input type="text" class="form-control" id="zipCode" name="zipCode" 
+                           placeholder="e.g., 10001" required>
+                </div>
+
+                <!-- Country -->
+                <div class="col-md-6">
+                    <label for="country" class="form-label required-field">
+                        <i class="fas fa-globe-americas me-1 text-cyan-600"></i> Country
+                    </label>
+                    <select class="form-select" id="country" name="country" required>
+                        <option value="">Select Country</option>
+                        <option value="USA" selected>United States</option>
+                        <option value="Canada">Canada</option>
+                        <option value="UK">United Kingdom</option>
+                        <option value="Australia">Australia</option>
+                        <option value="India">India</option>
+                        <option value="Germany">Germany</option>
+                    </select>
+                </div>
+
+                <!-- Phone Number -->
+                <div class="col-md-6">
+                    <label for="phone" class="form-label required-field">
+                        <i class="fas fa-phone-alt me-1 text-cyan-600"></i> Branch Phone
+                    </label>
+                    <div class="input-icon">
+                        <i class="fas fa-phone"></i>
+                        <input type="tel" class="form-control" id="phone" name="phone" 
+                               placeholder="+1 (555) 000-0000" required>
+                    </div>
+                </div>
+
+                <!-- Email -->
+                <div class="col-md-6">
+                    <label for="email" class="form-label required-field">
+                        <i class="fas fa-envelope me-1 text-cyan-600"></i> Branch Email
+                    </label>
+                    <input type="email" class="form-control" id="email" name="email" 
+                           placeholder="branch@integritybank.com" required>
+                </div>
+
+                <!-- Total Staff Count -->
+                <div class="col-md-6">
+                    <label for="staffCount" class="form-label required-field">
+                        <i class="fas fa-users me-1 text-cyan-600"></i> Initial Staff Count
+                    </label>
+                    <input type="number" class="form-control" id="staffCount" name="staffCount" 
+                           min="1" value="5" required>
+                    <small class="text-muted">Number of employees assigned to this branch</small>
+                </div>
+
+                <!-- Branch Manager -->
+                <div class="col-md-6">
+                    <label for="branchManager" class="form-label required-field">
+                        <i class="fas fa-user-tie me-1 text-cyan-600"></i> Branch Manager Name
+                    </label>
+                    <input type="text" class="form-control" id="branchManager" name="branchManager" 
+                           placeholder="Full name of branch manager" required>
+                </div>
+
+                <!-- Manager Contact -->
+                <div class="col-md-6">
+                    <label for="managerContact" class="form-label required-field">
+                        <i class="fas fa-mobile-alt me-1 text-cyan-600"></i> Manager Contact
+                    </label>
+                    <input type="tel" class="form-control" id="managerContact" name="managerContact" 
+                           placeholder="Manager's phone number" required>
+                </div>
+
+                <!-- Operating Hours -->
+                <div class="col-md-12">
+                    <label for="operatingHours" class="form-label">
+                        <i class="fas fa-clock me-1 text-cyan-600"></i> Operating Hours
+                    </label>
+                    <input type="text" class="form-control" id="operatingHours" name="operatingHours" 
+                           placeholder="e.g., Mon-Fri: 9:00 AM - 5:00 PM, Sat: 10:00 AM - 2:00 PM">
+                </div>
+
+                <!-- Branch Type -->
+                <div class="col-md-6">
+                    <label for="branchType" class="form-label required-field">
+                        <i class="fas fa-tags me-1 text-cyan-600"></i> Branch Type
+                    </label>
+                    <select class="form-select" id="branchType" name="branchType" required>
+                        <option value="full_service">Full Service Branch</option>
+                        <option value="corporate">Corporate Branch</option>
+                        <option value="community">Community Branch</option>
+                        <option value="digital">Digital / Express Branch</option>
+                    </select>
+                </div>
+
+                <!-- Establishment Date -->
+                <div class="col-md-6">
+                    <label for="establishmentDate" class="form-label required-field">
+                        <i class="fas fa-calendar-alt me-1 text-cyan-600"></i> Establishment Date
+                    </label>
+                    <input type="date" class="form-control" id="establishmentDate" name="establishmentDate" required>
+                </div>
+
+                <!-- Facilities / Amenities (Multi-select) -->
+                <div class="col-md-12">
+                    <label class="form-label">
+                        <i class="fas fa-check-circle me-1 text-cyan-600"></i> Branch Facilities
+                    </label>
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" value="ATM" id="facilityATM">
+                                <label class="form-check-label" for="facilityATM">24/7 ATM</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" value="Parking" id="facilityParking">
+                                <label class="form-check-label" for="facilityParking">Parking Facility</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" value="Wheelchair" id="facilityWheelchair">
+                                <label class="form-check-label" for="facilityWheelchair">Wheelchair Access</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" value="SafeDeposit" id="facilitySafeDeposit">
+                                <label class="form-check-label" for="facilitySafeDeposit">Safe Deposit Boxes</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" value="Notary" id="facilityNotary">
+                                <label class="form-check-label" for="facilityNotary">Notary Services</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" value="WiFi" id="facilityWiFi">
+                                <label class="form-check-label" for="facilityWiFi">Free WiFi</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Additional Details / Notes -->
+                <div class="col-md-12">
+                    <label for="additionalDetails" class="form-label">
+                        <i class="fas fa-sticky-note me-1 text-cyan-600"></i> Additional Details
+                    </label>
+                    <textarea class="form-control" id="additionalDetails" name="additionalDetails" 
+                              rows="3" placeholder="Any additional information about the branch (e.g., special services, nearby landmarks)"></textarea>
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="d-flex gap-3 justify-content-end mt-5 pt-3 border-top">
+                <button type="reset" class="btn btn-reset px-4 py-2">
+                    <i class="fas fa-undo-alt me-2"></i> Clear Form
+                </button>
+                <button type="submit" class="btn btn-submit text-white px-5 py-2">
+                    <i class="fas fa-save me-2"></i> Register Branch
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Info Section -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="alert alert-light border-0 bg-white shadow-sm rounded-3">
+                <i class="fas fa-info-circle text-cyan-600 me-2"></i>
+                <strong>Note:</strong> All fields marked with <span class="text-danger">*</span> are required. Branch code must be unique across the system. After submission, the branch will be added to the Integrity Banking network and will be available for customer operations.
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer class="footer mt-5 py-4 text-center">
+    <div class="container">
+        <p class="mb-0 small">© 2025 Integrity Banking Co. — Secure & Trusted Financial Core. Adding new branch to the network.</p>
+    </div>
+</footer>
+
+<!-- Toast Container -->
+<div class="toast-custom" id="toastContainer"></div>
+
+<!-- Bootstrap JS Bundle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Toast notification system
+    function showToastMessage(title, message, type = 'success') {
+        const toastContainer = document.getElementById('toastContainer');
+        const toastId = 'toast_' + Date.now();
+        const icon = type === 'success' ? 'fa-check-circle' : (type === 'danger' ? 'fa-exclamation-triangle' : 'fa-info-circle');
+        const bgClass = type === 'success' ? 'bg-white border-start border-4 border-success' : 
+                      (type === 'danger' ? 'bg-white border-start border-4 border-danger' : 'bg-white border-start border-4 border-info');
+        const toastHtml = `
+            <div id="${toastId}" class="toast align-items-center shadow-lg mb-2 ${bgClass}" role="alert" aria-live="assertive" aria-atomic="true" data-bs-autohide="true" data-bs-delay="4500">
+                <div class="d-flex">
+                    <div class="toast-body">
+                        <i class="fas ${icon} me-2 fs-6 ${type === 'success' ? 'text-success' : (type === 'danger' ? 'text-danger' : 'text-info')}"></i>
+                        <strong>${title}</strong> — ${message}
+                    </div>
+                    <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+            </div>
+        `;
+        toastContainer.insertAdjacentHTML('beforeend', toastHtml);
+        const toastEl = document.getElementById(toastId);
+        const bsToast = new bootstrap.Toast(toastEl, { delay: 4500, animation: true });
+        bsToast.show();
+        toastEl.addEventListener('hidden.bs.toast', () => toastEl.remove());
+    }
+
+    // Form validation and submission handler
+    const form = document.getElementById('addBranchForm');
+    
+    function validateForm() {
+        let isValid = true;
+        
+        // Get all required fields
+        const requiredFields = ['branchName', 'branchCode', 'addressLine1', 'city', 'state', 'zipCode', 'country', 'phone', 'email', 'staffCount', 'branchManager', 'managerContact', 'branchType', 'establishmentDate'];
+        
+        requiredFields.forEach(fieldId => {
+            const field = document.getElementById(fieldId);
+            if (field && !field.value.trim()) {
+                field.classList.add('is-invalid');
+                isValid = false;
+            } else if (field) {
+                field.classList.remove('is-invalid');
+            }
+        });
+        
+        // Email validation
+        const emailField = document.getElementById('email');
+        const emailValue = emailField.value.trim();
+        if (emailValue && !/^[^\s@]+@([^\s@]+\.)+[^\s@]+$/.test(emailValue)) {
+            emailField.classList.add('is-invalid');
+            showToastMessage('Validation Error', 'Please enter a valid email address.', 'danger');
+            isValid = false;
+        }
+        
+        // Phone validation (basic)
+        const phoneField = document.getElementById('phone');
+        if (phoneField.value.trim() && phoneField.value.trim().length < 10) {
+            phoneField.classList.add('is-invalid');
+            showToastMessage('Validation Error', 'Please enter a valid phone number.', 'danger');
+            isValid = false;
+        }
+        
+        // Staff count validation
+        const staffCountField = document.getElementById('staffCount');
+        if (staffCountField.value && parseInt(staffCountField.value) < 1) {
+            staffCountField.classList.add('is-invalid');
+            showToastMessage('Validation Error', 'Staff count must be at least 1.', 'danger');
+            isValid = false;
+        }
+        
+        return isValid;
+    }
+    
+    // Remove invalid class on input
+    document.querySelectorAll('.form-control, .form-select').forEach(input => {
+        input.addEventListener('input', function() {
+            this.classList.remove('is-invalid');
+        });
+    });
+    
+    // Handle form submission
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        if (validateForm()) {
+            // Collect form data for display/simulation
+            const branchName = document.getElementById('branchName').value;
+            const branchCode = document.getElementById('branchCode').value;
+            const city = document.getElementById('city').value;
+            const staffCount = document.getElementById('staffCount').value;
+            const branchManager = document.getElementById('branchManager').value;
+            const branchType = document.getElementById('branchType').options[document.getElementById('branchType').selectedIndex]?.text;
+            
+            // Collect selected facilities
+            const facilities = [];
+            const facilityIds = ['facilityATM', 'facilityParking', 'facilityWheelchair', 'facilitySafeDeposit', 'facilityNotary', 'facilityWiFi'];
+            facilityIds.forEach(id => {
+                const checkbox = document.getElementById(id);
+                if (checkbox && checkbox.checked) {
+                    facilities.push(checkbox.value);
+                }
+            });
+            
+            const facilitiesText = facilities.length > 0 ? facilities.join(', ') : 'None';
+            
+            // Show success message with branch details
+            const successMessage = `Branch "${branchName}" (${branchCode}) has been successfully added to Integrity Banking Co. Location: ${city}. Staff: ${staffCount} employees. Manager: ${branchManager}. Type: ${branchType}. Facilities: ${facilitiesText}.`;
+            
+            showToastMessage('Branch Registration Successful!', successMessage, 'success');
+            
+            // Optionally reset form after successful submission (uncomment if needed)
+            // setTimeout(() => {
+            //     form.reset();
+            // }, 2000);
+            
+            // Log to console for demonstration
+            console.log('New Branch Registered:', {
+                branchName,
+                branchCode,
+                address: document.getElementById('addressLine1').value,
+                city,
+                state: document.getElementById('state').value,
+                zipCode: document.getElementById('zipCode').value,
+                country: document.getElementById('country').value,
+                phone: document.getElementById('phone').value,
+                email: document.getElementById('email').value,
+                staffCount,
+                branchManager,
+                managerContact: document.getElementById('managerContact').value,
+                operatingHours: document.getElementById('operatingHours').value,
+                branchType: document.getElementById('branchType').value,
+                establishmentDate: document.getElementById('establishmentDate').value,
+                facilities: facilities,
+                additionalDetails: document.getElementById('additionalDetails').value
+            });
+            
+            // Optional: redirect or show modal
+            // For demo, we just show success toast
+        } else {
+            showToastMessage('Validation Failed', 'Please fill in all required fields correctly.', 'danger');
+        }
+    });
+    
+    // Reset button handler
+    const resetBtn = document.querySelector('button[type="reset"]');
+    if (resetBtn) {
+        resetBtn.addEventListener('click', function() {
+            setTimeout(() => {
+                document.querySelectorAll('.is-invalid').forEach(el => {
+                    el.classList.remove('is-invalid');
+                });
+                showToastMessage('Form Cleared', 'All fields have been reset. You can start fresh.', 'info');
+            }, 50);
+        });
+    }
+    
+    // Set default establishment date to today
+    const dateInput = document.getElementById('establishmentDate');
+    if (dateInput) {
+        const today = new Date().toISOString().split('T')[0];
+        dateInput.value = today;
+    }
+    
+    // Welcome toast on page load
+    setTimeout(() => {
+        showToastMessage('Welcome', 'Fill in the branch details to add a new branch to Integrity Banking network.', 'info');
+    }, 800);
+</script>
+</body>
+</html>

@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Integrity Banking Co. | Secure Login</title>
+  <!-- Bootstrap 5 CSS + Icons + Tailwind (via CDN) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Tailwind CSS v3 + Inter font (optional but modern) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome 6 (free icons) for extra polish -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Override some default Bootstrap/Tailwind conflicts gracefully -->
+  <style>
+    /* Custom smooth transitions & animation keyframes for background & card */
+    body {
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, sans-serif;
+      transition: background 0.3s ease;
+      overflow-x: hidden;
+    }
+
+    /* Animated gradient background that changes on hover (whole page hover triggers shift) */
+    .animated-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      background: linear-gradient(135deg, #0b2b40 0%, #123b4d 40%, #1b5a6e 100%);
+      background-size: 200% 200%;
+      transition: background-position 0.6s cubic-bezier(0.2, 0.9, 0.4, 1.1), filter 0.4s;
+      animation: slowDrift 12s ease infinite alternate;
+    }
+
+    /* subtle drift always active, but hover triggers stronger movement */
+    @keyframes slowDrift {
+      0% {
+        background-position: 0% 50%;
+      }
+      100% {
+        background-position: 100% 50%;
+      }
+    }
+
+    /* On body hover (whole page) we intensify background movement and change gradient hues slightly */
+    body:hover .animated-bg {
+      background: linear-gradient(125deg, #06212e, #0a3b4f, #1f6e8c, #0e4d64);
+      background-size: 220% 220%;
+      animation: hoverDrift 0.9s ease-in-out forwards;
+      filter: brightness(1.02) saturate(1.05);
+    }
+
+    @keyframes hoverDrift {
+      0% {
+        background-position: 0% 20%;
+      }
+      100% {
+        background-position: 100% 80%;
+      }
+    }
+
+    /* Floating particles effect (extra ambient animation) */
+    .floating-particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .particle {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(2px);
+      border-radius: 50%;
+      animation: floatParticle linear infinite;
+    }
+    @keyframes floatParticle {
+      0% {
+        transform: translateY(100vh) rotate(0deg);
+        opacity: 0;
+      }
+      20% {
+        opacity: 0.5;
+      }
+      80% {
+        opacity: 0.6;
+      }
+      100% {
+        transform: translateY(-20vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    /* login card container: entrance animation + hover lift + border glow */
+    .login-card {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(4px);
+      border-radius: 2rem;
+      box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.35), 0 4px 12px rgba(0, 0, 0, 0.05);
+      transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.4, 1.1), box-shadow 0.4s, border-color 0.2s;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      animation: cardGlideUp 0.7s ease-out;
+    }
+
+    /* Card entry animation */
+    @keyframes cardGlideUp {
+      0% {
+        opacity: 0;
+        transform: translateY(40px) scale(0.96);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Hover effect on card: lift, stronger shadow, slight border glow */
+    .login-card:hover {
+      transform: translateY(-8px) scale(1.01);
+      box-shadow: 0 35px 50px -18px rgba(0, 0, 0, 0.45), 0 0 0 2px rgba(56, 189, 248, 0.5);
+      border-color: rgba(56, 189, 248, 0.7);
+    }
+
+    /* Input field styling: modern & focus animation */
+    .input-group-custom {
+      transition: all 0.2s ease;
+    }
+    .form-control:focus {
+      border-color: #0e7c9e;
+      box-shadow: 0 0 0 0.25rem rgba(14, 124, 158, 0.25);
+      transform: scale(1.01);
+    }
+
+    /* Button hover animation + ripple simulation */
+    .btn-login {
+      background: linear-gradient(95deg, #0e5e7a, #1287a8);
+      border: none;
+      transition: all 0.3s;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+    .btn-login:hover {
+      background: linear-gradient(95deg, #0c4b63, #0f7290);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px -7px rgba(0, 0, 0, 0.3);
+    }
+    .btn-login:active {
+      transform: translateY(1px);
+    }
+
+    /* Forgot / register links hover */
+    .link-accent {
+      color: #1287a8;
+      transition: all 0.2s;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .link-accent:hover {
+      color: #0b4f68;
+      text-decoration: underline;
+      letter-spacing: 0.2px;
+    }
+
+    /* custom bootstrap + tailwind harmony */
+    .container-custom {
+      min-height: 100vh;
+    }
+    /* responsiveness */
+    @media (max-width: 640px) {
+      .login-card {
+        margin: 1rem;
+        border-radius: 1.5rem;
+      }
+    }
+
+    /* extra hover micro animations: inputs, remember me */
+    .form-check-input:checked {
+      background-color: #1287a8;
+      border-color: #1287a8;
+    }
+    .form-check-input:focus {
+      box-shadow: 0 0 0 0.2rem rgba(18, 135, 168, 0.25);
+    }
+
+    /* integrity banking co logo style */
+    .brand-icon {
+      background: #f4f9fe;
+      width: 60px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 60px;
+      margin: 0 auto 1rem auto;
+      box-shadow: 0 10px 15px -5px rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- Animated background layer (reacts to page hover) -->
+  <div class="animated-bg"></div>
+  
+  <!-- floating decorative particles (purely visual) -->
+  <div class="floating-particles" id="particles-container"></div>
+
+  <!-- Main content: centered login card using Bootstrap grid + Tailwind utilities -->
+  <div class="container d-flex align-items-center justify-content-center min-vh-100 container-custom">
+    <div class="row w-100 justify-content-center">
+      <div class="col-11 col-sm-10 col-md-8 col-lg-5 col-xl-4">
+        <!-- Login Card with integrated animation and hover effects -->
+        <div class="login-card p-4 p-md-5">
+          <!-- Logo / brand area -->
+          <div class="text-center mb-4">
+            <div class="brand-icon mx-auto bg-white shadow-sm border border-gray-100">
+              <i class="fas fa-university text-3xl text-cyan-700" style="color: #0e5e7a;"></i>
+            </div>
+            <h2 class="fw-bold mt-3 text-gray-800" style="letter-spacing: -0.3px;">Integrity Banking Co.</h2>
+            <p class="text-muted small">Secure Access · Trust & Transparency</p>
+            <div class="border-bottom w-25 mx-auto mt-2 opacity-25"></div>
+          </div>
+          
+          <!-- Login Form (demo functionality: basic alert, non-submit to actual backend) -->
+          <form id="loginForm" action="#" method="post">
+            <!-- Email / Username field -->
+            <div class="mb-4">
+              <label for="email" class="form-label fw-semibold text-gray-700 mb-1">
+                <i class="fas fa-envelope me-1 text-cyan-600"></i> Email Address
+              </label>
+              <div class="input-group-custom">
+                <input type="email" class="form-control form-control-lg rounded-3 py-2" id="email" 
+                       placeholder="client@integritybank.com" required 
+                       style="border: 1px solid #cfdfe6; background-color: #ffffff;">
+              </div>
+              <div class="invalid-feedback d-none" id="emailError">Please enter a valid email.</div>
+            </div>
+            
+            <!-- Password field with optional toggle (just style) -->
+            <div class="mb-4">
+              <label for="password" class="form-label fw-semibold text-gray-700 mb-1">
+                <i class="fas fa-lock me-1 text-cyan-600"></i> Password
+              </label>
+              <div class="input-group">
+                <input type="password" class="form-control form-control-lg rounded-3 py-2" id="password" 
+                       placeholder="••••••••" required style="border: 1px solid #cfdfe6;">
+                <span class="input-group-text bg-white border-start-0 rounded-end-3" style="cursor: pointer;" id="togglePassword">
+                  <i class="far fa-eye-slash text-secondary"></i>
+                </span>
+              </div>
+              <div class="invalid-feedback d-none" id="passwordError">Password must be at least 4 characters.</div>
+            </div>
+            
+            <!-- Remember me and forgot password row (bootstrap grid) -->
+            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="rememberCheck">
+                <label class="form-check-label text-muted small" for="rememberCheck">
+                  Keep me signed in
+                </label>
+              </div>
+              <a href="#" class="link-accent small" id="forgotPwdLink"><i class="fas fa-key me-1"></i> Forgot Password?</a>
+            </div>
+            
+            <!-- Login Button with full hover & transition effect -->
+            <button type="submit" class="btn btn-login text-white w-100 py-3 rounded-3 fs-6 fw-semibold shadow-sm">
+              <i class="fas fa-arrow-right-to-bracket me-2"></i> Sign In to Account
+            </button>
+            
+            <!-- Demo register hint (no actual backend, just UI) -->
+            <div class="text-center mt-4">
+              <span class="text-muted small">New to Integrity Banking? </span>
+              <a href="#" class="link-accent fw-semibold small" id="registerLink">Create Account</a>
+            </div>
+          </form>
+          
+          <!-- Trust Badge: secure line -->
+          <div class="mt-4 text-center text-muted d-flex justify-content-center gap-3 small">
+            <span><i class="fas fa-shield-alt text-cyan-600"></i> 256-bit SSL</span>
+            <span><i class="fas fa-fingerprint text-cyan-600"></i> Biometric ready</span>
+          </div>
+        </div>
+        <!-- Footer note -->
+        <p class="text-center text-white text-opacity-75 text-sm mt-4 small fw-light">
+          © 2025 Integrity Banking Co. — Member FDIC
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Small script for interactive toggles, dynamic background particles, and demo alert (no actual backend) -->
+  <script>
+    (function() {
+      // 1) Generate floating background particles (for extra polish)
+      const particlesContainer = document.getElementById('particles-container');
+      const particleCount = 40;
+      for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement('div');
+        particle.classList.add('particle');
+        const size = Math.random() * 20 + 5; // 5px to 25px
+        particle.style.width = size + 'px';
+        particle.style.height = size + 'px';
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.animationDuration = Math.random() * 15 + 8 + 's';
+        particle.style.animationDelay = Math.random() * 10 + 's';
+        particle.style.background = `rgba(255, 255, 255, ${Math.random() * 0.2 + 0.05})`;
+        particle.style.backdropFilter = 'blur(1px)';
+        particlesContainer.appendChild(particle);
+      }
+
+      // 2) Toggle password visibility (improve UX)
+      const togglePwd = document.getElementById('togglePassword');
+      const passwordInput = document.getElementById('password');
+      if (togglePwd && passwordInput) {
+        togglePwd.addEventListener('click', function() {
+          const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+          passwordInput.setAttribute('type', type);
+          const icon = togglePwd.querySelector('i');
+          if (icon) {
+            icon.classList.toggle('fa-eye-slash');
+            icon.classList.toggle('fa-eye');
+          }
+        });
+      }
+      
+      // 3) Form validation and demo submission (smooth alert, showing integrity)
+      const form = document.getElementById('loginForm');
+      const emailInput = document.getElementById('email');
+      const pwdInput = document.getElementById('password');
+      const emailErrorDiv = document.getElementById('emailError');
+      const pwdErrorDiv = document.getElementById('passwordError');
+      
+      // Helper to clear previous errors
+      function clearErrors() {
+        emailInput.classList.remove('is-invalid');
+        pwdInput.classList.remove('is-invalid');
+        if(emailErrorDiv) emailErrorDiv.classList.add('d-none');
+        if(pwdErrorDiv) pwdErrorDiv.classList.add('d-none');
+      }
+      
+      function showError(inputElement, errorElement, message) {
+        inputElement.classList.add('is-invalid');
+        if(errorElement) {
+          errorElement.innerText = message;
+          errorElement.classList.remove('d-none');
+        }
+      }
+      
+      form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        clearErrors();
+        let isValid = true;
+        
+        const emailVal = emailInput.value.trim();
+        const pwdVal = pwdInput.value.trim();
+        
+        // Simple email validation pattern
+        const emailPattern = /^[^\s@]+@([^\s@]+\.)+[^\s@]+$/;
+        if (!emailVal) {
+          showError(emailInput, emailErrorDiv, 'Email address is required.');
+          isValid = false;
+        } else if (!emailPattern.test(emailVal)) {
+          showError(emailInput, emailErrorDiv, 'Please enter a valid email (e.g., name@domain.com).');
+          isValid = false;
+        }
+        
+        if (!pwdVal) {
+          showError(pwdInput, pwdErrorDiv, 'Password is required.');
+          isValid = false;
+        } else if (pwdVal.length < 4) {
+          showError(pwdInput, pwdErrorDiv, 'Password must be at least 4 characters.');
+          isValid = false;
+        }
+        
+        if (isValid) {
+          // Simulate secure login — for demo purposes we show a success toast/alert
+          // (No actual backend, just a polished banking demo)
+          const rememberChecked = document.getElementById('rememberCheck').checked;
+          // Integrity Banking Co. display a modern modal-like alert using sweet but native alert? 
+          // Better to use a Bootstrap modal or a styled alert. Let's use a nice browser confirm style
+          // But we can show an elegant success message and simulate redirect?
+          // For professional user experience we use a beautiful alert using Swal? but we keep native + style
+          // Instead we can create a temporary floating message (toast) using plain JS + tailwind classes
+          // Actually create a dynamic success toaster:
+          showToastMessage(`Welcome back, ${emailVal.split('@')[0]}! Secure access granted.`, 'success');
+          // Optionally reset form? no, just demo. In real app, redirect.
+          // For animation delight, we add a slight shake? No, we stay elegant.
+          console.log('Login simulation for Integrity Banking Co. Remember me:', rememberChecked);
+        }
+      });
+      
+      // Function to show a temporary toast-like notification (Bootstrap-like + tailwind)
+      function showToastMessage(message, type = 'success') {
+        // Create toast container if not present
+        let toastContainer = document.querySelector('.toast-container-custom');
+        if (!toastContainer) {
+          toastContainer = document.createElement('div');
+          toastContainer.className = 'position-fixed bottom-0 end-0 p-3 z-50 toast-container-custom';
+          toastContainer.style.zIndex = '9999';
+          document.body.appendChild(toastContainer);
+        }
+        const toastId = 'toast-' + Date.now();
+        const bgColor = type === 'success' ? 'bg-emerald-600' : 'bg-cyan-700';
+        const toastHtml = `
+          <div id="${toastId}" class="toast align-items-center text-white ${bgColor} border-0 rounded-3 shadow-lg mb-2 animate__animated animate__fadeInUp" role="alert" aria-live="assertive" aria-atomic="true" data-bs-autohide="true" data-bs-delay="4000">
+            <div class="d-flex">
+              <div class="toast-body">
+                <i class="fas fa-check-circle me-2"></i> ${message}
+              </div>
+              <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+          </div>
+        `;
+        toastContainer.insertAdjacentHTML('beforeend', toastHtml);
+        const toastElement = document.getElementById(toastId);
+        // Bootstrap 5 toast initialization (if bootstrap js loaded)
+        if (typeof bootstrap !== 'undefined' && bootstrap.Toast) {
+          const bsToast = new bootstrap.Toast(toastElement, { delay: 4000, animation: true });
+          bsToast.show();
+          toastElement.addEventListener('hidden.bs.toast', function() { toastElement.remove(); });
+        } else {
+          // fallback if Bootstrap JS not loaded (but we loaded bootstrap bundle? Actually we have Bootstrap CSS only, but we can still use manual)
+          // But we did not load bootstrap.bundle.min.js? The CDN is only CSS. For proper toast we can emulate.
+          // Quick manual removal:
+          toastElement.style.display = 'flex';
+          setTimeout(() => {
+            toastElement.style.opacity = '0';
+            setTimeout(() => toastElement.remove(), 300);
+          }, 3800);
+        }
+      }
+      
+      // Forgot password & Register links (demo actions)
+      const forgotLink = document.getElementById('forgotPwdLink');
+      const registerLink = document.getElementById('registerLink');
+      if (forgotLink) {
+        forgotLink.addEventListener('click', function(e) {
+          e.preventDefault();
+          showToastMessage('Password reset link sent to your registered email (Demo).', 'info');
+        });
+      }
+      if (registerLink) {
+        registerLink.addEventListener('click', function(e) {
+          e.preventDefault();
+          showToastMessage('Account registration is opening soon. Stay tuned!', 'info');
+        });
+      }
+      
+      // Additional effect: when typing or focusing on inputs, dynamic card subtle glow - not needed but nice
+      const inputs = document.querySelectorAll('.form-control');
+      inputs.forEach(input => {
+        input.addEventListener('focus', () => {
+          const card = document.querySelector('.login-card');
+          if(card) card.style.transition = 'all 0.2s';
+        });
+        input.addEventListener('blur', () => {
+          // no revert needed
+        });
+      });
+      
+      // Add fallback for Bootstrap if missing (toast uses manual removal fallback but we added both)
+      // Since we are not using bootstrap js for toggling? No need, manual works
+      // Also ensures that background hover effect even works on mobile tap (since hover works on modern mobile? we'll keep)
+      // Additional: for touch devices, hovering works as tap zone but it's fine.
+    })();
+  </script>
+  
+  <!-- Include Bootstrap JS Bundle (for optional modal/toast interactivity - not required but good for consistency) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Ensure custom script overrides bootstrap init but fine -->
+</body>
+</html>

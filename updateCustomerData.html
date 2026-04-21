@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Integrity Banking Co. | Update Customer Data</title>
+    <!-- Bootstrap 5 CSS + Icons + Tailwind -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #eef2f9 0%, #d9e2ef 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+        
+        /* Navbar styles */
+        .navbar-custom {
+            background: #0a2b3c !important;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15);
+            border-bottom: 2px solid rgba(91, 192, 255, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            font-size: 1.6rem;
+            color: white !important;
+        }
+        
+        .navbar-brand i {
+            color: #5bc0ff;
+            margin-right: 6px;
+        }
+        
+        .nav-link {
+            color: #f0f9ff !important;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        
+        .nav-link:hover {
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+        }
+        
+        /* Card styles */
+        .content-card {
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(4px);
+            border-radius: 1.75rem;
+            border: 1px solid rgba(255,255,255,0.5);
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.25);
+            transition: all 0.2s;
+        }
+        
+        .customer-card {
+            transition: all 0.2s ease;
+            border: 1px solid #e2e8f0;
+            border-radius: 1rem;
+            cursor: pointer;
+        }
+        
+        .customer-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            border-color: #cbd5e1;
+        }
+        
+        .customer-card.selected {
+            background: #f0f9ff;
+            border: 2px solid #1f6e8c;
+            box-shadow: 0 10px 25px -5px rgba(31, 110, 140, 0.2);
+        }
+        
+        .form-control, .form-select {
+            border: 1.5px solid #e2e8f0;
+            border-radius: 0.75rem;
+            padding: 0.7rem 1rem;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #1f6e8c;
+            box-shadow: 0 0 0 0.2rem rgba(31, 110, 140, 0.15);
+            outline: none;
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: #1e3a4b;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+        
+        .btn-update {
+            background: linear-gradient(95deg, #0e5e7a, #1287a8);
+            border: none;
+            padding: 0.85rem;
+            font-weight: 600;
+            font-size: 1rem;
+            border-radius: 0.75rem;
+            transition: all 0.3s;
+        }
+        
+        .btn-update:hover:not(:disabled) {
+            background: linear-gradient(95deg, #0c4b63, #0f7290);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -7px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn-update:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .search-box {
+            border-radius: 0.75rem;
+            border: 1.5px solid #e2e8f0;
+            padding: 0.7rem 1rem 0.7rem 2.5rem;
+        }
+        
+        .search-box:focus {
+            border-color: #1f6e8c;
+            box-shadow: 0 0 0 0.2rem rgba(31, 110, 140, 0.15);
+            outline: none;
+        }
+        
+        .footer {
+            background: #0a2b3c;
+            color: #adb7c2;
+        }
+        
+        .toast-custom {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            z-index: 1100;
+        }
+        
+        .badge-status {
+            background: #e0f2fe;
+            color: #0c4a6e;
+        }
+        
+        .required-field::after {
+            content: " *";
+            color: #dc2626;
+            font-weight: bold;
+        }
+        
+        @media (max-width: 768px) {
+            .content-card {
+                margin: 1rem;
+            }
+        }
+        
+        .input-icon {
+            position: relative;
+        }
+        
+        .input-icon i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+        }
+        
+        .input-icon .form-control {
+            padding-left: 2.5rem;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navigation Bar -->
+<nav class="navbar navbar-expand-lg navbar-custom sticky-top py-2">
+    <div class="container px-3 px-lg-4">
+        <a class="navbar-brand fw-bold" href="#">
+            <i class="fas fa-university me-2"></i> Integrity Banking Co.
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="#"><i class="fas fa-tachometer-alt me-1"></i> Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#"><i class="fas fa-user-plus me-1"></i> Add Customer</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#"><i class="fas fa-user-edit me-1"></i> Update Customer</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#"><i class="fas fa-users me-1"></i> All Customers</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Main Content - Update Customer Data -->
+<div class="container py-5 px-3 px-md-4">
+    <!-- Breadcrumb / Page Header -->
+    <div class="mb-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="#" class="text-decoration-none text-cyan-700">Home</a></li>
+                <li class="breadcrumb-item"><a href="#" class="text-decoration-none text-cyan-700">Customer Management</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Update Customer Data</li>
+            </ol>
+        </nav>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h1 class="display-6 fw-bold text-dark mb-2">
+                    <i class="fas fa-user-edit text-cyan-600 me-2"></i> Update Customer Data
+                </h1>
+                <p class="text-secondary">Select a customer to edit their personal, contact, and account information.</p>
+            </div>
+            <div>
+                <span class="badge bg-light text-dark p-2 px-3 rounded-pill shadow-sm">
+                    <i class="fas fa-pen me-1 text-cyan-600"></i> Edit Customer Information
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Left Panel: Customer Selection -->
+        <div class="col-lg-4">
+            <div class="content-card p-4">
+                <h4 class="fw-bold mb-3">
+                    <i class="fas fa-users me-2 text-cyan-600"></i> Select Customer
+                </h4>
+                <div class="position-relative mb-3">
+                    <i class="fas fa-search position-absolute" style="left: 12px; top: 50%; transform: translateY(-50%); color: #94a3b8;"></i>
+                    <input type="text" id="searchCustomer" class="search-box w-100 ps-4" placeholder="Search by name, ID, email or phone...">
+                </div>
+                
+                <!-- Customer List Container -->
+                <div id="customersList" class="vstack gap-2" style="max-height: 550px; overflow-y: auto;">
+                    <div class="text-center py-5">
+                        <div class="spinner-border text-cyan-600" role="status">
+                            <span class="visually-hidden">Loading customers...</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="noResults" class="text-center py-4 d-none">
+                    <i class="fas fa-search fa-2x text-muted mb-2"></i>
+                    <p class="text-muted small mb-0">No customers found matching your search.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right Panel: Update Form -->
+        <div class="col-lg-8">
+            <div class="content-card p-4 p-md-5">
+                <div class="d-flex align-items-center mb-4">
+                    <i class="fas fa-user-circle fa-2x text-cyan-600 me-3"></i>
+                    <div>
+                        <h4 class="fw-bold mb-0">Customer Information</h4>
+                        <p class="text-muted small mb-0">Update the details below and save changes</p>
+                    </div>
+                </div>
+                
+                <form id="updateCustomerForm">
+                    <!-- Hidden field for customer ID -->
+                    <input type="hidden" id="customerId" value="">
+                    
+                    <!-- Personal Information Section -->
+                    <div class="mb-4 pb-2 border-bottom">
+                        <h6 class="fw-bold text-cyan-700 mb-0">
+                            <i class="fas fa-user me-2"></i> Personal Information
+                        </h6>
+                    </div>
+                    
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label for="title" class="form-label">Title</label>
+                            <select class="form-select" id="title">
+                                <option value="Mr.">Mr.</option>
+                                <option value="Mrs.">Mrs.</option>
+                                <option value="Ms.">Ms.</option>
+                                <option value="Dr.">Dr.</option>
+                                <option value="Prof.">Prof.</option>
+                            </select>
+                        </div>
+                        <div class="col-md-5">
+                            <label for="firstName" class="form-label required-field">First Name</label>
+                            <input type="text" class="form-control" id="firstName" required>
+                            <div class="invalid-feedback">Please enter first name.</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="lastName" class="form-label required-field">Last Name</label>
+                            <input type="text" class="form-control" id="lastName" required>
+                            <div class="invalid-feedback">Please enter last name.</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="dob" class="form-label">Date of Birth</label>
+                            <input type="date" class="form-control" id="dob">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="gender" class="form-label">Gender</label>
+                            <select class="form-select" id="gender">
+                                <option value="">Select</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="maritalStatus" class="form-label">Marital Status</label>
+                            <select class="form-select" id="maritalStatus">
+                                <option value="Single">Single</option>
+                                <option value="Married">Married</option>
+                                <option value="Divorced">Divorced</option>
+                                <option value="Widowed">Widowed</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Contact Information Section -->
+                    <div class="mt-4 mb-4 pb-2 border-bottom">
+                        <h6 class="fw-bold text-cyan-700 mb-0">
+                            <i class="fas fa-address-card me-2"></i> Contact Information
+                        </h6>
+                    </div>
+                    
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="email" class="form-label required-field">Email Address</label>
+                            <div class="input-icon">
+                                <i class="fas fa-envelope"></i>
+                                <input type="email" class="form-control" id="email" required>
+                            </div>
+                            <div class="invalid-feedback">Please enter a valid email.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="phone" class="form-label required-field">Phone Number</label>
+                            <div class="input-icon">
+                                <i class="fas fa-phone"></i>
+                                <input type="tel" class="form-control" id="phone" required>
+                            </div>
+                            <div class="invalid-feedback">Please enter a valid phone number.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="mobile" class="form-label required-field">Mobile Number</label>
+                            <div class="input-icon">
+                                <i class="fas fa-mobile-alt"></i>
+                                <input type="tel" class="form-control" id="mobile" required>
+                            </div>
+                            <div class="invalid-feedback">Please enter a valid mobile number.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="altEmail" class="form-label">Alternate Email</label>
+                            <input type="email" class="form-control" id="altEmail">
+                        </div>
+                    </div>
+                    
+                    <!-- Address Information Section -->
+                    <div class="mt-4 mb-4 pb-2 border-bottom">
+                        <h6 class="fw-bold text-cyan-700 mb-0">
+                            <i class="fas fa-location-dot me-2"></i> Address Information
+                        </h6>
+                    </div>
+                    
+                    <div class="row g-3">
+                        <div class="col-md-12">
+                            <label for="addressLine1" class="form-label required-field">Address Line 1</label>
+                            <input type="text" class="form-control" id="addressLine1" required>
+                        </div>
+                        <div class="col-md-12">
+                            <label for="addressLine2" class="form-label">Address Line 2 (Optional)</label>
+                            <input type="text" class="form-control" id="addressLine2">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="city" class="form-label required-field">City</label>
+                            <input type="text" class="form-control" id="city" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="state" class="form-label required-field">State</label>
+                            <input type="text" class="form-control" id="state" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="zipCode" class="form-label required-field">ZIP Code</label>
+                            <input type="text" class="form-control" id="zipCode" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="country" class="form-label required-field">Country</label>
+                            <select class="form-select" id="country">
+                                <option value="USA">United States</option>
+                                <option value="Canada">Canada</option>
+                                <option value="UK">United Kingdom</option>
+                                <option value="Australia">Australia</option>
+                                <option value="India">India</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="branch" class="form-label required-field">Associated Branch</label>
+                            <select class="form-select" id="branch" required>
+                                <option value="">Select Branch</option>
+                                <option value="Downtown Financial Hub">Downtown Financial Hub</option>
+                                <option value="Uptown Business Center">Uptown Business Center</option>
+                                <option value="Westside Community Bank">Westside Community Bank</option>
+                                <option value="Eastside Corporate Branch">Eastside Corporate Branch</option>
+                                <option value="Northgate Financial">Northgate Financial</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Account Information Section -->
+                    <div class="mt-4 mb-4 pb-2 border-bottom">
+                        <h6 class="fw-bold text-cyan-700 mb-0">
+                            <i class="fas fa-piggy-bank me-2"></i> Account Information
+                        </h6>
+                    </div>
+                    
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="accountType" class="form-label required-field">Account Type</label>
+                            <select class="form-select" id="accountType" required>
+                                <option value="">Select Account Type</option>
+                                <option value="Savings Account">Savings Account</option>
+                                <option value="Current Account">Current Account</option>
+                                <option value="Premium Account">Premium Account</option>
+                                <option value="Business Account">Business Account</option>
+                                <option value="Fixed Deposit">Fixed Deposit</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="occupation" class="form-label">Occupation</label>
+                            <input type="text" class="form-control" id="occupation">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="annualIncome" class="form-label">Annual Income ($)</label>
+                            <input type="number" class="form-control" id="annualIncome" min="0" step="1000">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="nomineeName" class="form-label">Nominee Name</label>
+                            <input type="text" class="form-control" id="nomineeName">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="nomineeRelation" class="form-label">Nominee Relation</label>
+                            <input type="text" class="form-control" id="nomineeRelation">
+                        </div>
+                    </div>
+                    
+                    <!-- Additional Notes -->
+                    <div class="mt-3">
+                        <label for="additionalNotes" class="form-label">Additional Notes</label>
+                        <textarea class="form-control" id="additionalNotes" rows="2"></textarea>
+                    </div>
+                    
+                    <!-- Form Actions -->
+                    <div class="d-flex gap-3 justify-content-end mt-5 pt-3 border-top">
+                        <button type="button" id="cancelBtn" class="btn btn-outline-secondary px-4 py-2 rounded-3">
+                            <i class="fas fa-times me-2"></i> Cancel
+                        </button>
+                        <button type="submit" id="updateBtn" class="btn btn-update text-white px-5 py-2" disabled>
+                            <i class="fas fa-save me-2"></i> Update Customer
+                        </button>
+                    </div>
+                </form>
+                
+                <div id="noCustomerSelectedMsg" class="alert alert-info mt-4 mb-0 text-center">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Please select a customer from the left panel to edit their details.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer class="footer mt-5 py-4 text-center">
+    <div class="container">
+        <p class="mb-0 small">© 2025 Integrity Banking Co. — Secure & Trusted Financial Core. Update customer information with confidence.</p>
+    </div>
+</footer>
+
+<!-- Toast Container -->
+<div class="toast-custom" id="toastContainer"></div>
+
+<!-- Bootstrap JS Bundle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // Mock Database: List of customers
+    let customers = [
+        { 
+            id: 1001, customerId: "INT45231", title: "Mr.", firstName: "John", lastName: "Anderson",
+            email: "john.anderson@email.com", phone: "+1 (212) 555-1001", mobile: "+1 (212) 555-9001",
+            altEmail: "john.alt@email.com", dob: "1985-06-15", gender: "Male", maritalStatus: "Married",
+            addressLine1: "123 Wall Street", addressLine2: "Apt 4B", city: "New York", state: "NY",
+            zipCode: "10005", country: "USA", branch: "Downtown Financial Hub", accountType: "Premium Account",
+            occupation: "Software Engineer", annualIncome: 125000, nomineeName: "Sarah Anderson",
+            nomineeRelation: "Spouse", additionalNotes: "Premium customer since 2023"
+        },
+        { 
+            id: 1002, customerId: "INT45232", title: "Ms.", firstName: "Sarah", lastName: "Johnson",
+            email: "sarah.johnson@email.com", phone: "+1 (212) 555-1002", mobile: "+1 (212) 555-9002",
+            altEmail: "", dob: "1990-03-22", gender: "Female", maritalStatus: "Single",
+            addressLine1: "890 Madison Avenue", addressLine2: "", city: "New York", state: "NY",
+            zipCode: "10021", country: "USA", branch: "Uptown Business Center", accountType: "Savings Account",
+            occupation: "Marketing Manager", annualIncome: 85000, nomineeName: "Robert Johnson",
+            nomineeRelation: "Father", additionalNotes: ""
+        },
+        { 
+            id: 1003, customerId: "INT45233", title: "Dr.", firstName: "Michael", lastName: "Chen",
+            email: "michael.chen@email.com", phone: "+1 (310) 555-1003", mobile: "+1 (310) 555-9003",
+            altEmail: "mchen@clinic.com", dob: "1978-11-10", gender: "Male", maritalStatus: "Married",
+            addressLine1: "456 Sunset Blvd", addressLine2: "Suite 200", city: "Los Angeles", state: "CA",
+            zipCode: "90028", country: "USA", branch: "Westside Community Bank", accountType: "Business Account",
+            occupation: "Physician", annualIncome: 250000, nomineeName: "Lisa Chen", nomineeRelation: "Spouse",
+            additionalNotes: "Business account for medical practice"
+        }
+    ];
+    
+    let selectedCustomerId = null;
+    let currentSearchTerm = '';
+    
+    // Toast notification system
+    function showToastMessage(title, message, type = 'success') {
+        const toastContainer = document.getElementById('toastContainer');
+        const toastId = 'toast_' + Date.now();
+        const icon = type === 'success' ? 'fa-check-circle' : (type === 'danger' ? 'fa-exclamation-triangle' : 'fa-info-circle');
+        const bgClass = type === 'success' ? 'bg-white border-start border-4 border-success' : 
+                      (type === 'danger' ? 'bg-white border-start border-4 border-danger' : 'bg-white border-start border-4 border-info');
+        const toastHtml = `
+            <div id="${toastId}" class="toast align-items-center shadow-lg mb-2 ${bgClass}" role="alert" aria-live="assertive" aria-atomic="true" data-bs-autohide="true" data-bs-delay="4500">
+                <div class="d-flex">
+                    <div class="toast-body">
+                        <i class="fas ${icon} me-2 fs-6 ${type === 'success' ? 'text-success' : (type === 'danger' ? 'text-danger' : 'text-info')}"></i>
+                        <strong>${title}</strong> — ${message}
+                    </div>
+                    <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+            </div>
+        `;
+        toastContainer.insertAdjacentHTML('beforeend', toastHtml);
+        const toastEl = document.getElementById(toastId);
+        const bsToast = new bootstrap.Toast(toastEl, { delay: 4500, animation: true });
+        bsToast.show();
+        toastEl.addEventListener('hidden.bs.toast', () => toastEl.remove());
+    }
+    
+    // Render customers list
+    function renderCustomers() {
+        const container = document.getElementById('customersList');
+        const noResultsDiv = document.getElementById('noResults');
+        
+        let filteredCustomers = customers;
+        if (currentSearchTerm.trim() !== '') {
+            const searchLower = currentSearchTerm.toLowerCase();
+            filteredCustomers = customers.filter(c => 
+                c.firstName.toLowerCase().includes(searchLower) ||
+                c.lastName.toLowerCase().includes(searchLower) ||
+                c.customerId.toLowerCase().includes(searchLower) ||
+                c.email.toLowerCase().includes(searchLower)
+            );
+        }
+        
+        if (filteredCustomers.length === 0) {
+            container.innerHTML = '';
+            noResultsDiv.classList.remove('d-none');
+            return;
+        }
+        
+        noResultsDiv.classList.add('d-none');
+        
+        container.innerHTML = filteredCustomers.map(customer => `
+            <div class="customer-card p-3 ${selectedCustomerId === customer.id ? 'selected' : ''}" data-customer-id="${customer.id}">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6 class="fw-bold mb-0">${customer.title} ${customer.firstName} ${customer.lastName}</h6>
+                        <small class="text-muted">${customer.customerId}</small>
+                        <p class="small text-muted mb-0 mt-1">
+                            <i class="fas fa-envelope me-1"></i> ${customer.email}
+                        </p>
+                    </div>
+                    <i class="fas fa-chevron-right text-cyan-600"></i>
+                </div>
+            </div>
+        `).join('');
+        
+        document.querySelectorAll('.customer-card').forEach(card => {
+            card.addEventListener('click', () => {
+                const customerId = parseInt(card.dataset.customerId);
+                selectCustomer(customerId);
+            });
+        });
+    }
+    
+    // Select customer and load data
+    function selectCustomer(customerId) {
+        selectedCustomerId = customerId;
+        const customer = customers.find(c => c.id === customerId);
+        
+        if (customer) {
+            document.getElementById('customerId').value = customer.id;
+            document.getElementById('title').value = customer.title;
+            document.getElementById('firstName').value = customer.firstName;
+            document.getElementById('lastName').value = customer.lastName;
+            document.getElementById('email').value = customer.email;
+            document.getElementById('phone').value = customer.phone;
+            document.getElementById('mobile').value = customer.mobile;
+            document.getElementById('altEmail').value = customer.altEmail || '';
+            document.getElementById('dob').value = customer.dob || '';
+            document.getElementById('gender').value = customer.gender || '';
+            document.getElementById('maritalStatus').value = customer.maritalStatus || 'Single';
+            document.getElementById('addressLine1').value = customer.addressLine1;
+            document.getElementById('addressLine2').value = customer.addressLine2 || '';
+            document.getElementById('city').value = customer.city;
+            document.getElementById('state').value = customer.state;
+            document.getElementById('zipCode').value = customer.zipCode;
+            document.getElementById('country').value = customer.country;
+            document.getElementById('branch').value = customer.branch;
+            document.getElementById('accountType').value = customer.accountType;
+            document.getElementById('occupation').value = customer.occupation || '';
+            document.getElementById('annualIncome').value = customer.annualIncome || '';
+            document.getElementById('nomineeName').value = customer.nomineeName || '';
+            document.getElementById('nomineeRelation').value = customer.nomineeRelation || '';
+            document.getElementById('additionalNotes').value = customer.additionalNotes || '';
+            
+            document.getElementById('updateBtn').disabled = false;
+            document.getElementById('noCustomerSelectedMsg').classList.add('d-none');
+            document.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+        }
+        
+        renderCustomers();
+    }
+    
+    // Validate form
+    function validateForm() {
+        let isValid = true;
+        const requiredFields = ['firstName', 'lastName', 'email', 'phone', 'mobile', 'addressLine1', 'city', 'state', 'zipCode', 'branch', 'accountType'];
+        
+        requiredFields.forEach(fieldId => {
+            const field = document.getElementById(fieldId);
+            if (field && !field.value.trim()) {
+                field.classList.add('is-invalid');
+                isValid = false;
+            } else if (field) {
+                field.classList.remove('is-invalid');
+            }
+        });
+        
+        const emailField = document.getElementById('email');
+        const emailValue = emailField.value.trim();
+        if (emailValue && !/^[^\s@]+@([^\s@]+\.)+[^\s@]+$/.test(emailValue)) {
+            emailField.classList.add('is-invalid');
+            showToastMessage('Validation Error', 'Please enter a valid email address.', 'danger');
+            isValid = false;
+        }
+        
+        return isValid;
+    }
+    
+    // Update customer
+    function updateCustomer(event) {
+        event.preventDefault();
+        
+        if (!selectedCustomerId) {
+            showToastMessage('Error', 'No customer selected.', 'danger');
+            return;
+        }
+        
+        if (!validateForm()) {
+            showToastMessage('Validation Failed', 'Please fill in all required fields correctly.', 'danger');
+            return;
+        }
+        
+        const customerIndex = customers.findIndex(c => c.id === selectedCustomerId);
+        if (customerIndex !== -1) {
+            customers[customerIndex] = {
+                id: selectedCustomerId,
+                customerId: customers[customerIndex].customerId,
+                title: document.getElementById('title').value,
+                firstName: document.getElementById('firstName').value,
+                lastName: document.getElementById('lastName').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                mobile: document.getElementById('mobile').value,
+                altEmail: document.getElementById('altEmail').value,
+                dob: document.getElementById('dob').value,
+                gender: document.getElementById('gender').value,
+                maritalStatus: document.getElementById('maritalStatus').value,
+                addressLine1: document.getElementById('addressLine1').value,
+                addressLine2: document.getElementById('addressLine2').value,
+                city: document.getElementById('city').value,
+                state: document.getElementById('state').value,
+                zipCode: document.getElementById('zipCode').value,
+                country: document.getElementById('country').value,
+                branch: document.getElementById('branch').value,
+                accountType: document.getElementById('accountType').value,
+                occupation: document.getElementById('occupation').value,
+                annualIncome: document.getElementById('annualIncome').value,
+                nomineeName: document.getElementById('nomineeName').value,
+                nomineeRelation: document.getElementById('nomineeRelation').value,
+                additionalNotes: document.getElementById('additionalNotes').value
+            };
+            
+            showToastMessage('Customer Updated', `${customers[customerIndex].title} ${customers[customerIndex].firstName} ${customers[customerIndex].lastName}'s information has been successfully updated.`, 'success');
+            renderCustomers();
+        }
+    }
+    
+    // Cancel selection
+    function cancelSelection() {
+        selectedCustomerId = null;
+        document.getElementById('updateBtn').disabled = true;
+        document.getElementById('noCustomerSelectedMsg').classList.remove('d-none');
+        document.getElementById('updateCustomerForm').reset();
+        document.getElementById('customerId').value = '';
+        document.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+        renderCustomers();
+    }
+    
+    // Search functionality
+    const searchInput = document.getElementById('searchCustomer');
+    if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+            currentSearchTerm = e.target.value;
+            renderCustomers();
+        });
+    }
+    
+    // Form submission
+    const form = document.getElementById('updateCustomerForm');
+    form.addEventListener('submit', updateCustomer);
+    
+    // Cancel button
+    const cancelBtn = document.getElementById('cancelBtn');
+    cancelBtn.addEventListener('click', cancelSelection);
+    
+    // Initial render
+    renderCustomers();
+    
+    // Welcome message
+    setTimeout(() => {
+        showToastMessage('Customer Management', 'Select any customer from the left panel to update their details.', 'info');
+    }, 500);
+</script>
+</body>
+</html>
